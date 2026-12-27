@@ -67,6 +67,7 @@ internal class AndroidQueueCoordinator(
     private val onVideoSelected: (SongItem) -> Unit = {},
     private val castState: () -> CastState = { CastState() },
     private val onRemotePlay: () -> Unit = {},
+    private val continueWithSavedSongs: suspend (isCurrent: () -> Boolean) -> Int? = { null },
 ) {
     companion object {
         private const val TAG = "MusicService"
@@ -1330,6 +1331,15 @@ internal class AndroidQueueCoordinator(
         if (player.currentMediaItemIndex.value < player.songQueue.value.lastIndex) {
             player.skipToNext()
             return
+        }
+
+        if (!isFiniteQueue || Settings.shared.autoLoadMore) {
+            val lastIndex = player.currentMediaItemIndex.value
+            continueWithSavedSongs { sessionId == queueSessionId && lastIndex == player.currentMediaItemIndex.value }?.let { index ->
+                player.skipToQueueItem(index)
+                return
+            }
+            if (sessionId != queueSessionId || lastIndex != player.currentMediaItemIndex.value) return
         }
 
         if (playlistPage?.hasMore == true) {

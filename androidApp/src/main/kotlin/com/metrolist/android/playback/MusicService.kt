@@ -102,6 +102,7 @@ import com.metrolist.shared.cast.isPlayableOn
 import com.metrolist.shared.cast.resolveCastResource
 import com.metrolist.shared.cast.shouldHandleCastPlaybackEnd
 import com.metrolist.shared.db.MusicDatabase
+import com.metrolist.shared.db.entities.toSongItem
 import com.metrolist.shared.deviceconnect.DcPlaybackAction
 import com.metrolist.shared.deviceconnect.DcPlaybackCommand
 import com.metrolist.shared.deviceconnect.DcRepeatMode
@@ -317,6 +318,7 @@ class MusicService :
     MediaLibraryService(),
     KoinComponent {
     companion object {
+        private const val SAVED_SONGS_BATCH = 50
         private val playbackPersistenceWriter =
             PlaybackPersistenceWriter(
                 writePosition = { Settings.shared.persistentPlaybackPosition = it },
@@ -705,6 +707,7 @@ class MusicService :
                 onVideoSelected = { song -> videoMode.selectVideoForQueue(song) },
                 castState = { castManager.state.value },
                 onRemotePlay = { serviceScope.launch { castManager.play() } },
+                continueWithSavedSongs = { isCurrent -> queueSavedSongs(isCurrent) },
             )
         transitions =
             AndroidQueueTransitions(
@@ -2821,8 +2824,49 @@ class MusicService :
         if (next != null && !AndroidListenTogetherManager.isGuestPlaybackLocked && !AndroidDeviceConnect.manager.remote.isActive) {
             player.skipToQueueItem(next, resumePlayback = player.wantsPlayback, backward = backwardIndex != null)
         } else {
-            player.pause()
+            val saved = if (next == null) queueSavedSongs { isCurrentQueueRequest(sessionId, request) } else null
+            if (saved != null) {
+                player.skipToQueueItem(saved, resumePlayback = player.wantsPlayback)
+            } else if (isCurrentQueueRequest(sessionId, request)) {
+                player.pause()
+            }
         }
+    }
+
+    /**
+     * Offline, appends saved songs in random order once the queue has nothing left that can play, and returns
+     * the index of the first. Songs already queued come back only when every saved song has been queued.
+     */
+    private suspend fun queueSavedSongs(isCurrent: () -> Boolean): Int? {
+        if (PlaybackNetworkStateStore.current.connected || AndroidListenTogetherManager.isGuestPlaybackLocked ||
+            AndroidDeviceConnect.manager.remote.isActive
+        ) {
+            return null
+        }
+        val available = audioCacheManager.cachedSongIds(readSpanProbe = true)
+        val currentId = player.currentSong.value?.id
+        val queuedIds = player.songQueue.value.mapTo(mutableSetOf()) { it.id }
+        val songs =
+            withContext(Dispatchers.IO) {
+                val entries =
+                    database
+                        .dao()
+                        .cachedAudio()
+                        .first()
+                        .filter { it.songId in available && it.songId != currentId }
+                        .distinctBy { it.songId }
+                val picked = entries.filterNot { it.songId in queuedIds }.ifEmpty { entries }.shuffled().take(SAVED_SONGS_BATCH)
+                val stored =
+                    database
+                        .dao()
+                        .getSongsByIds(picked.map { it.songId })
+                        .associateBy { it.id }
+                BlockedContent.filterSongs(picked.map { it.toSongItem(stored[it.songId]) })
+            }
+        if (songs.isEmpty() || PlaybackNetworkStateStore.current.connected || !isCurrent()) return null
+        player.addToQueue(songs, playNext = false)
+        val firstId = songs.first().id
+        return player.songQueue.value.indexOfLast { it.id == firstId }.takeIf { it >= 0 }
     }
 
     private fun isCurrentQueueRequest(
