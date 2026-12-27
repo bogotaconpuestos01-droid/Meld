@@ -160,6 +160,7 @@ import androidx.navigationevent.compose.rememberNavigationEventDispatcherOwner
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.meld.android.spotify.spotifyEntries
+import com.meld.branding.OrionBrandTitle
 import com.meld.spotify.ui.SpotifyPlaylistPickerHost
 import com.metrolist.android.App
 import com.metrolist.android.BuildConfig
@@ -257,6 +258,7 @@ import com.metrolist.shared.deviceconnect.DeviceConnectPairingHost
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.action_login
 import com.metrolist.shared.generated.resources.action_not_now
+import com.metrolist.shared.generated.resources.app_name
 import com.metrolist.shared.generated.resources.back
 import com.metrolist.shared.generated.resources.cancel
 import com.metrolist.shared.generated.resources.continue_playback_message
@@ -265,7 +267,6 @@ import com.metrolist.shared.generated.resources.devtools_title
 import com.metrolist.shared.generated.resources.downloads
 import com.metrolist.shared.generated.resources.error
 import com.metrolist.shared.generated.resources.filter_library
-import com.metrolist.shared.generated.resources.home
 import com.metrolist.shared.generated.resources.lastfm_session_expired_description
 import com.metrolist.shared.generated.resources.lastfm_session_expired_title
 import com.metrolist.shared.generated.resources.listen_together
@@ -1497,12 +1498,12 @@ fun MetrolistApp(
                                                 enter = if (navigationMotion.enabled) fadeIn(topBarEffectsSpec) else EnterTransition.None,
                                                 exit = if (navigationMotion.enabled) fadeOut(topBarEffectsSpec) else ExitTransition.None,
                                             ) {
-                                                val topBarTitle: @Composable () -> Unit = {
+                                                val routeTitle: @Composable () -> Unit = {
                                                     AppTitleWithUpdateWarning(
                                                         title =
                                                             when (displayedTopBarRoute) {
                                                                 Screen.Home -> {
-                                                                    stringResource(Res.string.home)
+                                                                    stringResource(Res.string.app_name)
                                                                 }
 
                                                                 Screen.Library -> {
@@ -1523,6 +1524,9 @@ fun MetrolistApp(
                                                                 displayedTopBarRoute == Screen.Home &&
                                                                 playbackNetworkState.connected,
                                                     )
+                                                }
+                                                val topBarTitle: @Composable () -> Unit = {
+                                                    if (displayedTopBarRoute == Screen.Home) OrionBrandTitle(routeTitle) else routeTitle()
                                                 }
                                                 val topBarSubtitle: @Composable () -> Unit = {
                                                     if (displayedTopBarRoute == Screen.Home &&

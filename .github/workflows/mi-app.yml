@@ -45,7 +45,7 @@ jobs:
         env:
           KEYSTORE_B64: ${{ secrets.KEYSTORE }}
           KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
-          KS_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KS_ALIAS: ${{ secrets.KEY_ALIAS || 'orion' }}
         run: |
           set -euo pipefail
           umask 077

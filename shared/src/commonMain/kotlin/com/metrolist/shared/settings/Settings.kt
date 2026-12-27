@@ -758,7 +758,7 @@ class Settings(
     var showCachedPlaylist by preference(true)
 
     var songCacheEnabled by preference(true)
-    var maxSongCacheSize by preference(1024)
+    var maxSongCacheSize by preference(8192)
     var maxImageCacheSize by preference(512)
     var audioCacheLocation by preference("INTERNAL")
     var downloadLocation by preference("INTERNAL")
