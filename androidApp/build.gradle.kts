@@ -303,6 +303,8 @@ android {
         // The free build ships without Sentry, the in-app updater or install permissions.
         create("foss") {
             dimension = "store"
+            // Personal build: its own id, so it installs next to the official Meld.
+            applicationIdSuffix = ".personal"
             buildConfigField("Boolean", "UPDATER_ENABLED", "false")
         }
     }
@@ -334,7 +336,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             ndk.debugSymbolLevel = "FULL"
-            manifestPlaceholders["appLabel"] = "@string/app_name"
+            manifestPlaceholders["appLabel"] = "Meld mía"
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
