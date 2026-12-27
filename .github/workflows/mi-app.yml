@@ -19,6 +19,24 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
+      - name: Revisar la firma
+        shell: bash
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE }}
+          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.KEY_ALIAS || 'orion' }}
+        run: |
+          set -euo pipefail
+          umask 077
+          ks="$RUNNER_TEMP/revisar.p12"
+          trap 'rm -f "$ks"' EXIT
+          if [[ -z "$KEYSTORE_B64" || -z "$KS_PASS" ]]; then
+            echo "::error::Falta el secreto KEYSTORE o KEYSTORE_PASSWORD."; exit 1
+          fi
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$ks" 2>/dev/null || { echo "::error::KEYSTORE quedo mal copiado."; exit 1; }
+          keytool -list -keystore "$ks" -storepass:env KS_PASS -alias "$KS_ALIAS" > /dev/null 2>&1 \
+            || { echo "::error::KEYSTORE y KEYSTORE_PASSWORD no coinciden o estan incompletos."; exit 1; }
+          echo "::notice::Firma correcta."
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
