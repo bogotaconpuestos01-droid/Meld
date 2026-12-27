@@ -270,7 +270,8 @@ class JvmCastManager(
                         "connection failed protocol=${device.protocol} stage=$stage type=${error::class.simpleName ?: "unknown"}",
                     )
                     disconnectLocked(
-                        stopRemote = false,
+                        // The receiver may have started the song anyway; without this it would keep playing on its own.
+                        stopRemote = stage == "load_session",
                         finalState =
                             CastState(
                                 error =

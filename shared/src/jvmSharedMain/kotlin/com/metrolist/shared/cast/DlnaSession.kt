@@ -136,15 +136,13 @@ internal class DlnaSession(
             var setUriFailure: Exception? = null
             for (didl in metadataCandidates) {
                 try {
-                    soap(
-                        descriptor.avTransportUrl,
-                        descriptor.avTransportType,
+                    transportCommand(
                         "SetAVTransportURI",
                         "<InstanceID>0</InstanceID><CurrentURI>${xmlEscape(
                             mediaUrl,
                         )}</CurrentURI><CurrentURIMetaData>${xmlEscape(didl)}</CurrentURIMetaData>",
-                        logFailure = false,
-                    )
+                        verifyMs = SET_URI_VERIFY_MS,
+                    ) { transportQuery("GetMediaInfo", "CurrentURI") == mediaUrl }
                     setUriFailure = null
                     break
                 } catch (error: CancellationException) {
@@ -161,7 +159,7 @@ internal class DlnaSession(
             val seekedBeforePlay =
                 positionMs <= 0L ||
                     try {
-                        seekTo(positionMs)
+                        seek(positionMs)
                         true
                     } catch (error: CancellationException) {
                         throw error
@@ -232,16 +230,7 @@ internal class DlnaSession(
             mediaGeneration == expectedMediaGeneration &&
             seekGeneration.get() == expectedSeekGeneration
         ) {
-            val transportState =
-                runCatching {
-                    soap(
-                        descriptor.avTransportUrl,
-                        descriptor.avTransportType,
-                        "GetTransportInfo",
-                        "<InstanceID>0</InstanceID>",
-                        logFailure = false,
-                    ).text("CurrentTransportState")
-                }.getOrNull()
+            val transportState = transportQuery("GetTransportInfo", "CurrentTransportState")
             if (transportState == "PLAYING" || transportState == "PAUSED_PLAYBACK") break
             delay(HANDOFF_SEEK_POLL_MS.milliseconds)
         }
@@ -304,13 +293,9 @@ internal class DlnaSession(
     override suspend fun play() =
         withContext(Dispatchers.IO) {
             stopRequested = false
-            soap(
-                descriptor.avTransportUrl,
-                descriptor.avTransportType,
-                "Play",
-                "<InstanceID>0</InstanceID><Speed>1</Speed>",
-                logFailure = false,
-            )
+            transportCommand("Play", "<InstanceID>0</InstanceID><Speed>1</Speed>") {
+                transportQuery("GetTransportInfo", "CurrentTransportState").let { it == "PLAYING" || it == "TRANSITIONING" }
+            }
             val deferredSeek =
                 synchronized(seekLock) {
                     val target = pendingStartSeekMs
@@ -335,11 +320,22 @@ internal class DlnaSession(
 
     override suspend fun pause() =
         withContext(Dispatchers.IO) {
-            soap(descriptor.avTransportUrl, descriptor.avTransportType, "Pause", "<InstanceID>0</InstanceID>", logFailure = false)
-            Unit
+            transportCommand("Pause", "<InstanceID>0</InstanceID>") {
+                transportQuery("GetTransportInfo", "CurrentTransportState").let { it == "PAUSED_PLAYBACK" || it == "STOPPED" }
+            }
         }
 
     override suspend fun seekTo(positionMs: Long) =
+        try {
+            seek(positionMs)
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            // A renderer that cannot seek still plays; the next poll restores its real position.
+            Logger.w("DlnaSession", "Seek rejected: ${error.message}")
+        }
+
+    private suspend fun seek(positionMs: Long) =
         withContext(Dispatchers.IO) {
             synchronized(seekLock) {
                 seekGeneration.incrementAndGet()
@@ -553,6 +549,40 @@ internal class DlnaSession(
                 ?.coerceIn(0f, 1f)
         }.getOrNull()
     }
+
+    /**
+     * Sends an AVTransport command. Many TVs carry it out but answer late, with an error or with a body that is not
+     * XML, so a failed answer counts only when [isDone] does not see the result on the renderer either.
+     */
+    private suspend fun transportCommand(
+        action: String,
+        arguments: String,
+        verifyMs: Long = COMMAND_VERIFY_MS,
+        isDone: () -> Boolean,
+    ) {
+        try {
+            val _ = soap(descriptor.avTransportUrl, descriptor.avTransportType, action, arguments, logFailure = false)
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            val startedAt = TimeSource.Monotonic.markNow()
+            while (!closed && !isDone()) {
+                if (startedAt.elapsedNow().inWholeMilliseconds >= verifyMs) throw error
+                delay(COMMAND_VERIFY_POLL_MS.milliseconds)
+            }
+            if (closed) throw error
+            Logger.w("DlnaSession", "$action answered with a failure but took effect: ${error.message}")
+        }
+    }
+
+    private fun transportQuery(
+        action: String,
+        field: String,
+    ): String? =
+        runCatching {
+            soap(descriptor.avTransportUrl, descriptor.avTransportType, action, "<InstanceID>0</InstanceID>", logFailure = false)
+                .text(field)
+        }.getOrNull()
 
     private fun soap(
         url: String,
@@ -840,9 +870,12 @@ private const val POLL_INTERVAL_MS = 1_000L
 private const val IDLE_POLL_INTERVAL_MS = 5_000L
 private const val VOLUME_POLL_INTERVAL_MS = 15_000L
 private const val MAX_CONSECUTIVE_POLL_ERRORS = 5
-private const val HANDOFF_SEEK_POLLS = 20
+private const val COMMAND_VERIFY_MS = 8_000L
+private const val COMMAND_VERIFY_POLL_MS = 500L
+private const val SET_URI_VERIFY_MS = 1_500L
+private const val HANDOFF_SEEK_POLLS = 40
 private const val HANDOFF_SEEK_POLL_MS = 250L
-private const val HANDOFF_SEEK_TIMEOUT_MS = 5_000L
+private const val HANDOFF_SEEK_TIMEOUT_MS = 10_000L
 
 internal data class SonosZone(
     val coordinatorId: String,
