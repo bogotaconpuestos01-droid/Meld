@@ -52,6 +52,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import timber.log.Timber
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.time.Duration.Companion.milliseconds
@@ -67,10 +68,11 @@ internal class AndroidQueueCoordinator(
     private val onVideoSelected: (SongItem) -> Unit = {},
     private val castState: () -> CastState = { CastState() },
     private val onRemotePlay: () -> Unit = {},
-    private val continueWithSavedSongs: suspend (isCurrent: () -> Boolean) -> Int? = { null },
+    private val continueWithSavedSong: suspend (isCurrent: () -> Boolean) -> Boolean = { false },
 ) {
     companion object {
         private const val TAG = "MusicService"
+        private const val END_OF_QUEUE_LOAD_TIMEOUT_MS = 15_000L
         private const val MAX_RADIO_CONTINUATION_PAGES = 10
         private const val MAX_RADIO_BOOTSTRAP_ATTEMPTS = 3
         private const val RADIO_BOOTSTRAP_RETRY_DELAY_MS = 1_000L
@@ -1333,18 +1335,15 @@ internal class AndroidQueueCoordinator(
             return
         }
 
-        if (!isFiniteQueue || Settings.shared.autoLoadMore) {
-            val lastIndex = player.currentMediaItemIndex.value
-            continueWithSavedSongs { sessionId == queueSessionId && lastIndex == player.currentMediaItemIndex.value }?.let { index ->
-                player.skipToQueueItem(index)
-                return
-            }
-            if (sessionId != queueSessionId || lastIndex != player.currentMediaItemIndex.value) return
+        val endIndex = player.currentMediaItemIndex.value
+        val isAtEnd = { sessionId == queueSessionId && endIndex == player.currentMediaItemIndex.value }
+        if (!PlaybackNetworkStateStore.current.connected && (!isFiniteQueue || Settings.shared.autoLoadMore)) {
+            if (continueWithSavedSong(isAtEnd) || !isAtEnd()) return
         }
 
         if (playlistPage?.hasMore == true) {
             schedulePlaylistPage()
-            playlistPageJob?.join()
+            withTimeoutOrNull(END_OF_QUEUE_LOAD_TIMEOUT_MS) { playlistPageJob?.join() }
             if (sessionId != queueSessionId) return
             if (player.currentMediaItemIndex.value < player.songQueue.value.lastIndex) {
                 player.skipToNext()
@@ -1367,7 +1366,7 @@ internal class AndroidQueueCoordinator(
             return
         }
 
-        autoLoadMoreJob?.join()
+        withTimeoutOrNull(END_OF_QUEUE_LOAD_TIMEOUT_MS) { autoLoadMoreJob?.join() }
         if (sessionId != queueSessionId) return
         if (player.currentMediaItemIndex.value < player.songQueue.value.lastIndex) {
             player.skipToNext()
@@ -1375,11 +1374,13 @@ internal class AndroidQueueCoordinator(
         }
 
         if (Settings.shared.autoLoadMore) {
-            val loaded = performAutoLoadMore(sessionId, player.currentSong.value?.id)
-            if (loaded && sessionId == queueSessionId && player.currentMediaItemIndex.value < player.songQueue.value.lastIndex) {
+            val loaded =
+                withTimeoutOrNull(END_OF_QUEUE_LOAD_TIMEOUT_MS) { performAutoLoadMore(sessionId, player.currentSong.value?.id) }
+            if (loaded == true && sessionId == queueSessionId && player.currentMediaItemIndex.value < player.songQueue.value.lastIndex) {
                 player.skipToNext()
                 return
             }
+            if (continueWithSavedSong(isAtEnd) || !isAtEnd()) return
         }
 
         if (sessionId != queueSessionId) return

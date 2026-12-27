@@ -236,6 +236,7 @@ class SpotifyQueuePlayback(
         var started = start == null
         // The track the listener asked for, until it is found or passed over.
         var asked = start != null
+        var offlineRetries = 0
         try {
             while (before.isNotEmpty() || after.isNotEmpty() || nextPage != null) {
                 var low = true
@@ -287,10 +288,18 @@ class SpotifyQueuePlayback(
                         }
                     }
                 val resolved = resolveCounted(batch)
+                if (resolved == null && started && offlineRetries < MAX_OFFLINE_RETRIES) {
+                    // Most likely a stretch without network: the tracks go back and are asked for again.
+                    offlineRetries++
+                    if (earlier) before.addAll(batch) else after.addAll(0, batch)
+                    delay(OFFLINE_RETRY_PAUSE)
+                    continue
+                }
                 if (resolved == null) {
                     YtLogger.w(TAG, "Feeding stopped: YouTube Music answered for none of ${batch.size} tracks")
                     return
                 }
+                offlineRetries = 0
                 val songs = resolved.map { it.copy(queueSourceTitle = tag) }
                 // Without a word, the next track starting in its place looks like the wrong song playing.
                 if (asked && songs.isEmpty()) SpotifyNotices.show(SpotifyNotice.NO_MATCH)
@@ -398,6 +407,8 @@ class SpotifyQueuePlayback(
         const val LOW_WATER = 4
         val START_TIMEOUT = 30.seconds
         val APPEND_TIMEOUT = 5.seconds
+        const val MAX_OFFLINE_RETRIES = 240
+        val OFFLINE_RETRY_PAUSE = 30.seconds
         val RETRY_PAUSE = 2.seconds
         val MAX_RETRY_PAUSE = 60.seconds
     }

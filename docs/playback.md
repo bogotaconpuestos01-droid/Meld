@@ -6,7 +6,7 @@
 
 When enabled, automatic advance requires active playback intent, network availability and an eligible failure. Repeat-one, pause, offline state and network/timeout errors stop instead. `PlaybackFailureAutoSkip.kt` limits consecutive skips to three; 30 seconds of healthy media progress rearms the budget.
 
-Offline, Android skips queued songs that are not saved. When no queued song can play, it appends up to 50 saved songs in random order and goes on with them. A finite queue with automatic loading off still stops at its end.
+Offline, Android skips queued songs that are not saved. When no queued song can play, it inserts one random saved song and plays it, then tries the queue again. The same happens when the network looks connected but a song gets no data for 15 seconds (6 after a recent failure). A finite queue with automatic loading off still stops at its end.
 
 Room guests and Device Connect followers do not change the host queue after a local failure. Failed preloads and renewals preserve the current song. Android publishes a terminal media-session error only when playback stops so an allowed advance retains its notification.
 

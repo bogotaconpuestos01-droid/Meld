@@ -125,6 +125,7 @@ import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.isVideoSong
 import com.metrolist.shared.model.playlistOccurrenceIdentity
 import com.metrolist.shared.model.previewThumbnailUrl
+import com.metrolist.shared.playback.CACHED_AUDIO_PROFILE_ID
 import com.metrolist.shared.playback.MusicQueueEntry
 import com.metrolist.shared.playback.PauseOnMuteController
 import com.metrolist.shared.playback.PlaybackErrorContext
@@ -318,7 +319,9 @@ class MusicService :
     MediaLibraryService(),
     KoinComponent {
     companion object {
-        private const val SAVED_SONGS_BATCH = 50
+        private const val NETWORK_STALL_MS = 15_000L
+        private const val RECENT_FAILURE_STALL_MS = 6_000L
+        private const val NETWORK_FAILURE_MEMORY_MS = 600_000L
         private val playbackPersistenceWriter =
             PlaybackPersistenceWriter(
                 writePosition = { Settings.shared.persistentPlaybackPosition = it },
@@ -505,6 +508,9 @@ class MusicService :
 
     val isQueueLoading: StateFlow<Boolean> get() = queueCoordinator.isQueueLoading
     val isReconnecting = MutableStateFlow(false)
+
+    // When a song last got no data from the network; null once one plays from it again.
+    private var networkFailedAtMs: Long? = null
     val isPlaybackLoading: StateFlow<Boolean> get() = queueCoordinator.isPlaybackLoading
     val queueTitle: StateFlow<String?> get() = queueCoordinator.queueTitle
 
@@ -707,7 +713,7 @@ class MusicService :
                 onVideoSelected = { song -> videoMode.selectVideoForQueue(song) },
                 castState = { castManager.state.value },
                 onRemotePlay = { serviceScope.launch { castManager.play() } },
-                continueWithSavedSongs = { isCurrent -> queueSavedSongs(isCurrent) },
+                continueWithSavedSong = { isCurrent -> playSavedSong(player.songQueue.value.size, isCurrent) },
             )
         transitions =
             AndroidQueueTransitions(
@@ -1783,6 +1789,9 @@ class MusicService :
             player.onEOFPlaybackInstance.collect(::handlePlaybackCompletion)
         }
         serviceScope.launch {
+            player.wantsPlaybackState.collectLatest { wantsPlayback -> if (wantsPlayback) watchStalledNetwork() }
+        }
+        serviceScope.launch {
             combine(player.currentSong, player.currentPlaybackResource) { _, _ ->
                 player.currentSong.value to player.currentPlaybackResource.value
             }.distinctUntilChanged().collect { (song, resource) ->
@@ -2732,6 +2741,12 @@ class MusicService :
                 }
                 return false
             }
+            if (PlaybackNetworkRecovery.handles(PlaybackFailureClassifier.fromThrowable(playbackFailure))) {
+                networkFailedAtMs = SystemClock.elapsedRealtime()
+                val index = player.currentMediaItemIndex.value
+                if (player.wantsPlayback && playSavedSong(index) { isCurrentRequest() && player.wantsPlayback }) return false
+                if (!isCurrentRequest()) return false
+            }
             playbackFailure?.let { error ->
                 PlaybackErrorReporter.report(
                     error,
@@ -2767,6 +2782,7 @@ class MusicService :
             return false
         }
 
+        if (player.currentPlaybackResource.value?.profileId != CACHED_AUDIO_PROFILE_ID) networkFailedAtMs = null
         streamRecoveryVideoId = playbackSong.id.takeIf { urlRecoveryBudget != null }
         streamRecoveryBudget = urlRecoveryBudget
         val hasVideo =
@@ -2824,49 +2840,80 @@ class MusicService :
         if (next != null && !AndroidListenTogetherManager.isGuestPlaybackLocked && !AndroidDeviceConnect.manager.remote.isActive) {
             player.skipToQueueItem(next, resumePlayback = player.wantsPlayback, backward = backwardIndex != null)
         } else {
-            val saved = if (next == null) queueSavedSongs { isCurrentQueueRequest(sessionId, request) } else null
-            if (saved != null) {
-                player.skipToQueueItem(saved, resumePlayback = player.wantsPlayback)
-            } else if (isCurrentQueueRequest(sessionId, request)) {
-                player.pause()
-            }
+            val index = player.currentMediaItemIndex.value
+            if (next == null && playSavedSong(index) { isCurrentQueueRequest(sessionId, request) }) return
+            if (isCurrentQueueRequest(sessionId, request)) player.pause()
         }
     }
 
     /**
-     * Offline, appends saved songs in random order once the queue has nothing left that can play, and returns
-     * the index of the first. Songs already queued come back only when every saved song has been queued.
+     * Puts one random saved song into the queue at [insertAt] and plays it, for when the network cannot deliver
+     * the queue. One at a time, so the queue goes on where it was as soon as the network is back.
      */
-    private suspend fun queueSavedSongs(isCurrent: () -> Boolean): Int? {
-        if (PlaybackNetworkStateStore.current.connected || AndroidListenTogetherManager.isGuestPlaybackLocked ||
-            AndroidDeviceConnect.manager.remote.isActive
-        ) {
-            return null
-        }
-        val available = audioCacheManager.cachedSongIds(readSpanProbe = true)
+    private suspend fun playSavedSong(
+        insertAt: Int,
+        isCurrent: () -> Boolean,
+    ): Boolean {
+        fun canPlay(): Boolean =
+            isCurrent() && !AndroidListenTogetherManager.isGuestPlaybackLocked && !AndroidDeviceConnect.manager.remote.isActive &&
+                !castManager.state.value.isConnected
+        if (!canPlay()) return false
         val currentId = player.currentSong.value?.id
         val queuedIds = player.songQueue.value.mapTo(mutableSetOf()) { it.id }
-        val songs =
+        val song =
             withContext(Dispatchers.IO) {
-                val entries =
+                val saved =
                     database
                         .dao()
                         .cachedAudio()
                         .first()
-                        .filter { it.songId in available && it.songId != currentId }
-                        .distinctBy { it.songId }
-                val picked = entries.filterNot { it.songId in queuedIds }.ifEmpty { entries }.shuffled().take(SAVED_SONGS_BATCH)
-                val stored =
-                    database
-                        .dao()
-                        .getSongsByIds(picked.map { it.songId })
-                        .associateBy { it.id }
-                BlockedContent.filterSongs(picked.map { it.toSongItem(stored[it.songId]) })
+                        .filter { it.songId != currentId }
+                        .shuffled()
+                val (queued, fresh) = saved.partition { it.songId in queuedIds }
+                (fresh + queued).firstNotNullOfOrNull { entry ->
+                    entry
+                        .toSongItem(database.dao().getSongById(entry.songId))
+                        .takeIf { !BlockedContent.isBlocked(it) && audioCacheManager.isCached(it.id, readSpanProbe = true) }
+                }
+            } ?: return false
+        if (!canPlay()) return false
+        player.insertQueueItems(insertAt, listOf(song))
+        val songs = player.songQueue.value
+        val index = insertAt.takeIf { songs.getOrNull(it)?.id == song.id } ?: songs.indexOfLast { it.id == song.id }
+        if (index < 0) return false
+        PlaybackEventLog.info(PlaybackEventKind.QUEUE, "Playing a saved song without a usable network.", videoId = song.id)
+        player.skipToQueueItem(index)
+        return true
+    }
+
+    /** Moves on to a saved song when the network looks connected but the current song gets no data from it. */
+    private suspend fun watchStalledNetwork() {
+        var position = -1L
+        var requestId = -1L
+        var stalledSinceMs = SystemClock.elapsedRealtime()
+        while (true) {
+            delay(1_000L)
+            val now = SystemClock.elapsedRealtime()
+            val waiting = isReconnecting.value || queueCoordinator.isPlaybackLoading.value
+            val currentPosition = player.getRealtimePositionMs()
+            val currentRequest = player.latestQueuePlaybackRequestId
+            if (!waiting || currentPosition != position || currentRequest != requestId) {
+                position = currentPosition
+                requestId = currentRequest
+                stalledSinceMs = now
+                continue
             }
-        if (songs.isEmpty() || PlaybackNetworkStateStore.current.connected || !isCurrent()) return null
-        player.addToQueue(songs, playNext = false)
-        val firstId = songs.first().id
-        return player.songQueue.value.indexOfLast { it.id == firstId }.takeIf { it >= 0 }
+            val failedRecently = networkFailedAtMs?.let { now - it < NETWORK_FAILURE_MEMORY_MS } == true
+            if (now - stalledSinceMs < if (failedRecently) RECENT_FAILURE_STALL_MS else NETWORK_STALL_MS) continue
+            networkFailedAtMs = now
+            stalledSinceMs = now
+            val instance = player.currentPlaybackInstanceId
+            // A song that already played in part is left behind; one that never started waits its turn again.
+            val insertAt = player.currentMediaItemIndex.value + if (isReconnecting.value) 1 else 0
+            playSavedSong(insertAt) {
+                player.latestQueuePlaybackRequestId == currentRequest && player.currentPlaybackInstanceId == instance && player.wantsPlayback
+            }
+        }
     }
 
     private fun isCurrentQueueRequest(
