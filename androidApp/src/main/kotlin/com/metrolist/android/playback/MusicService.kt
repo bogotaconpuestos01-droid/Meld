@@ -125,7 +125,6 @@ import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.isVideoSong
 import com.metrolist.shared.model.playlistOccurrenceIdentity
 import com.metrolist.shared.model.previewThumbnailUrl
-import com.metrolist.shared.playback.CACHED_AUDIO_PROFILE_ID
 import com.metrolist.shared.playback.MusicQueueEntry
 import com.metrolist.shared.playback.PauseOnMuteController
 import com.metrolist.shared.playback.PlaybackErrorContext
@@ -319,9 +318,7 @@ class MusicService :
     MediaLibraryService(),
     KoinComponent {
     companion object {
-        private const val NETWORK_STALL_MS = 15_000L
-        private const val RECENT_FAILURE_STALL_MS = 6_000L
-        private const val NETWORK_FAILURE_MEMORY_MS = 600_000L
+        private const val NETWORK_STALL_MS = 7_000L
         private val playbackPersistenceWriter =
             PlaybackPersistenceWriter(
                 writePosition = { Settings.shared.persistentPlaybackPosition = it },
@@ -508,9 +505,6 @@ class MusicService :
 
     val isQueueLoading: StateFlow<Boolean> get() = queueCoordinator.isQueueLoading
     val isReconnecting = MutableStateFlow(false)
-
-    // When a song last got no data from the network; null once one plays from it again.
-    private var networkFailedAtMs: Long? = null
     val isPlaybackLoading: StateFlow<Boolean> get() = queueCoordinator.isPlaybackLoading
     val queueTitle: StateFlow<String?> get() = queueCoordinator.queueTitle
 
@@ -2742,7 +2736,6 @@ class MusicService :
                 return false
             }
             if (PlaybackNetworkRecovery.handles(PlaybackFailureClassifier.fromThrowable(playbackFailure))) {
-                networkFailedAtMs = SystemClock.elapsedRealtime()
                 val index = player.currentMediaItemIndex.value
                 if (player.wantsPlayback && playSavedSong(index) { isCurrentRequest() && player.wantsPlayback }) return false
                 if (!isCurrentRequest()) return false
@@ -2782,7 +2775,6 @@ class MusicService :
             return false
         }
 
-        if (player.currentPlaybackResource.value?.profileId != CACHED_AUDIO_PROFILE_ID) networkFailedAtMs = null
         streamRecoveryVideoId = playbackSong.id.takeIf { urlRecoveryBudget != null }
         streamRecoveryBudget = urlRecoveryBudget
         val hasVideo =
@@ -2903,9 +2895,7 @@ class MusicService :
                 stalledSinceMs = now
                 continue
             }
-            val failedRecently = networkFailedAtMs?.let { now - it < NETWORK_FAILURE_MEMORY_MS } == true
-            if (now - stalledSinceMs < if (failedRecently) RECENT_FAILURE_STALL_MS else NETWORK_STALL_MS) continue
-            networkFailedAtMs = now
+            if (now - stalledSinceMs < NETWORK_STALL_MS) continue
             stalledSinceMs = now
             val instance = player.currentPlaybackInstanceId
             // A song that already played in part is left behind; one that never started waits its turn again.
