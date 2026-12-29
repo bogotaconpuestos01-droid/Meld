@@ -201,4 +201,6 @@
     <string name="meld_good_morning">صباح الخير</string>
     <string name="meld_good_afternoon">مساء الخير</string>
     <string name="meld_good_evening">مساء الخير</string>
+    <string name="meld_car_mode_heard">سمعت: «%1$s»</string>
+    <string name="meld_car_mode_not_understood">لم أفهم. قل «Oye Orion» وطلبك مرة أخرى.</string>
 </resources>

@@ -27,7 +27,9 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.meld_car_mode
 import com.metrolist.shared.generated.resources.meld_car_mode_downloading
 import com.metrolist.shared.generated.resources.meld_car_mode_failed
+import com.metrolist.shared.generated.resources.meld_car_mode_heard
 import com.metrolist.shared.generated.resources.meld_car_mode_listening
+import com.metrolist.shared.generated.resources.meld_car_mode_not_understood
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -92,6 +94,7 @@ class CarModeService : Service() {
             val directory = WakePhraseModel.prepare(this)
             val listener = withContext(Dispatchers.IO) { SpokenRequestListener(directory) }
             listener.use {
+                player.prepareSpokenRequest()
                 show(Res.string.meld_car_mode_listening)
                 while (true) {
                     try {
@@ -118,33 +121,26 @@ class CarModeService : Service() {
         listener: SpokenRequestListener,
         player: PlayerConnection,
     ) {
-        var dictation: SystemDictation? = null
         var volume: Float? = null
-        var wasPlaying = false
         try {
             val heard =
                 listener.listen {
                     withContext(Dispatchers.Main) {
-                        wasPlaying = player.wantsPlaybackState.value
                         // While casting this is the television's volume, not the phone's.
                         if (!player.castState.value.isConnected) {
                             val current = player.volume.value
                             volume = current
                             player.setVolumeFromRemote(current * LOWERED_VOLUME)
                         }
-                        player.prepareSpokenRequest()
-                        SystemDictation.start(this@CarModeService, scope).also { dictation = it }
                     }
                 }
-            val command = understood(heard, dictation)
-            dictation?.close()
-            dictation = null
+            val command = heard?.let(::spokenCommand)
             if (command == null) {
+                show(Res.string.meld_car_mode_not_understood)
                 beep(ToneGenerator.TONE_PROP_NACK)
                 return
             }
-            // The phone's recognizer may have stopped the music to listen.
-            if (wasPlaying && command != SpokenCommand.Pause && !player.wantsPlaybackState.value) player.resumePlayback()
+            Toast.makeText(this, getString(Res.string.meld_car_mode_heard, heard.orEmpty()), Toast.LENGTH_LONG).show()
             val previous = player.currentSong.value?.id
             player.carryOut(command)
             // What was playing stays low until the new song starts, or until it is clear that it takes long.
@@ -152,25 +148,9 @@ class CarModeService : Service() {
                 withTimeoutOrNull(NEW_SONG_WAIT_MS) { player.currentSong.first { it != null && it.id != previous } }
             }
         } finally {
-            dictation?.close()
             volume?.let(player::setVolumeFromRemote)
         }
     }
-
-    /** A control is carried out as heard on the device; for a name, the phone's recognizer gets a moment to do better. */
-    private suspend fun understood(
-        heard: String?,
-        dictation: SystemDictation?,
-    ): SpokenCommand? {
-        val command = heard?.let(::spokenCommand)
-        if (command != null && command !is SpokenCommand.Play) return command
-        val better = dictation?.finish(SYSTEM_ANSWER_WAIT_MS) ?: return command
-        // One that ignored the audio it was given listened by itself and missed the beginning.
-        if (heard != null && better.wordCount() < heard.wordCount() - 1) return command
-        return spokenCommand(better) ?: command
-    }
-
-    private fun String.wordCount(): Int = split(' ').count(String::isNotBlank)
 
     private suspend fun beep(tone: Int) {
         val generator =
@@ -244,7 +224,6 @@ class CarModeService : Service() {
         private const val CHANNEL_ID = "car_mode"
         private const val NOTIFICATION_ID = 7_301
         private const val MICROPHONE_RETRY_MS = 3_000L
-        private const val SYSTEM_ANSWER_WAIT_MS = 1_200L
         private const val NEW_SONG_WAIT_MS = 4_000L
         private const val LOWERED_VOLUME = 0.1f
         private const val TONE_MS = 200

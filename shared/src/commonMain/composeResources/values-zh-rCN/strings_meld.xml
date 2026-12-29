@@ -171,4 +171,6 @@
     <string name="meld_good_morning">早上好</string>
     <string name="meld_good_afternoon">下午好</string>
     <string name="meld_good_evening">晚上好</string>
+    <string name="meld_car_mode_heard">听到：“%1$s”</string>
+    <string name="meld_car_mode_not_understood">没有听清。请再说一次“Oye Orion”和您的请求。</string>
 </resources>

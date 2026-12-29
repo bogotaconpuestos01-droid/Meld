@@ -3810,6 +3810,11 @@ class MusicService :
         val spotify = SpotifyInAuto.instance()?.takeIf { it.available } ?: return false
         val threshold = if (request.focus == VoiceSearchFocus.PLAYLIST) VoiceSearchMatcher.STRONG_MATCH_THRESHOLD else 1.0
         return withTimeoutOrNull(SPOTIFY_VOICE_TIMEOUT_MS) {
+            // Only a request for a list waits for the library to be read; a song would be held up by it.
+            if (request.focus == VoiceSearchFocus.ANY && spotifyVoiceLists.size <= 1) {
+                prepareSpokenRequest()
+                return@withTimeoutOrNull false
+            }
             val lists = spotifyVoiceLists(spotify)
             val named =
                 if (request.likedSongs) {

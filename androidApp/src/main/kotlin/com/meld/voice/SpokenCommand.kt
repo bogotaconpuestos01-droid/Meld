@@ -55,10 +55,14 @@ private val DESCRIPTION =
             "electronica|jazz|corridos|pop|musica clasica|regional mexicano)( |$)",
     )
 
-private val ONLY_VERB = Regex("(quiero|quisiera|(quiero|quisiera) (oir|escuchar)|(re)?produce(me)?|pon(me)?|toca(me)?|coloca(me)?)( la| el| a| una| un| mi)?")
+private val UNFINISHED =
+    Regex(
+        "((quiero|quisiera|oir|escuchar|(re)?produce(me)?|pon(me)?|toca(me)?|coloca(me)?|" +
+            "la|el|los|las|un|una|mi|a|de|del|con|para|y|por|que|cancion|musica|lista|album|algo) ?)+|.* (de|del|con|para|y|la|el)",
+    )
 
-/** Whether [text] is the start of a request whose name is still to come. */
-internal fun isOnlyVerb(text: String): Boolean = ONLY_VERB.matches(text.normalizeForSearch().trim())
+/** Whether [text] breaks off where a name is still to come. */
+internal fun isUnfinished(text: String): Boolean = UNFINISHED.matches(text.normalizeForSearch().trim())
 
 /** Reads [text] as Spanish or English; a sentence with no known word in it is the name of what to play. */
 internal fun spokenCommand(text: String): SpokenCommand? {

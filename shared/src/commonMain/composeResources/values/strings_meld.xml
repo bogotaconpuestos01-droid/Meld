@@ -206,4 +206,6 @@
     <string name="meld_good_morning">Good morning</string>
     <string name="meld_good_afternoon">Good afternoon</string>
     <string name="meld_good_evening">Good evening</string>
+    <string name="meld_car_mode_heard">Heard: “%1$s”</string>
+    <string name="meld_car_mode_not_understood">I did not catch that. Say “Oye Orion” and your request again.</string>
 </resources>

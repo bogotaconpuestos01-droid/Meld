@@ -183,4 +183,6 @@
     <string name="meld_good_morning">Buenos días</string>
     <string name="meld_good_afternoon">Buenas tardes</string>
     <string name="meld_good_evening">Buenas noches</string>
+    <string name="meld_car_mode_heard">Entendí: «%1$s»</string>
+    <string name="meld_car_mode_not_understood">No te entendí. Di otra vez «Oye Orion» y tu pedido.</string>
 </resources>

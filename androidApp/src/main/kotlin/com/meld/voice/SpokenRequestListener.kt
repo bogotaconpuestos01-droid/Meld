@@ -24,11 +24,14 @@ internal class SpokenRequestListener(
     private val model = Model(directory.path)
 
     /**
-     * Returns the request as the device understood it, or null when nothing followed the phrase. [onPhrase] may give a
-     * second recognizer, which gets the same audio. Throws [IOException] when the microphone cannot be used.
+     * Returns the request, or null when nothing followed the phrase; [onPhrase] is called when the phrase is heard.
+     * Throws [IOException] when the microphone cannot be used.
+     *
+     * The system speech recognizer is kept out of this: one that does not take audio from an app opens the microphone
+     * itself, and Android then gives this recording silence.
      */
     @SuppressLint("MissingPermission") // CarModeService checks it before it starts.
-    suspend fun listen(onPhrase: suspend () -> SystemDictation?): String? =
+    suspend fun listen(onPhrase: suspend () -> Unit): String? =
         withContext(Dispatchers.IO) {
             val minimum = AudioRecord.getMinBufferSize(SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
             val record =
@@ -43,9 +46,8 @@ internal class SpokenRequestListener(
                 if (record.state != AudioRecord.STATE_INITIALIZED) throw IOException("The microphone is not available")
                 record.startRecording()
                 val start = awaitPhrase(record)
-                val dictation = onPhrase()
-                dictation?.write(start)
-                awaitRequest(record, start, dictation)
+                onPhrase()
+                awaitRequest(record, start)
             } finally {
                 record.release()
             }
@@ -86,35 +88,40 @@ internal class SpokenRequestListener(
     private suspend fun awaitRequest(
         record: AudioRecord,
         start: ShortArray,
-        dictation: SystemDictation?,
     ): String? =
         Recognizer(model, SAMPLE_RATE.toFloat()).use { recognizer ->
-            if (start.isNotEmpty()) recognizer.acceptWaveForm(start, start.size)
+            // The recognizer closes a piece at every short pause; a request is all of them.
+            var closed = ""
             var heard = ""
             var unchanged = 0
-            for (count in 0 until MAX_REQUEST_CHUNKS) {
-                if (dictation?.hasText == true) break
-                val chunk = record.next()
-                dictation?.write(chunk)
-                if (recognizer.acceptWaveForm(chunk, chunk.size)) {
-                    val text = JSONObject(recognizer.result).optString("text")
-                    if (text.isNotBlank()) return@use text
-                    continue
+            var chunk = start
+            repeat(MAX_REQUEST_CHUNKS) {
+                if (chunk.isNotEmpty()) {
+                    val piece =
+                        if (recognizer.acceptWaveForm(chunk, chunk.size)) {
+                            closed = "$closed ${JSONObject(recognizer.result).optString("text")}".trim()
+                            ""
+                        } else {
+                            JSONObject(recognizer.partialResult).optString("partial")
+                        }
+                    val now = "$closed $piece".trim()
+                    unchanged = if (now == heard) unchanged + 1 else 0
+                    heard = now
                 }
-                val partial = JSONObject(recognizer.partialResult).optString("partial")
-                unchanged = if (partial == heard) unchanged + 1 else 0
-                heard = partial
                 // Music under the voice keeps the recognizer from noticing the silence, so the words say when it ends.
                 val patience =
                     when {
                         heard.isBlank() -> SILENT_CHUNKS
-                        isOnlyVerb(heard) -> VERB_CHUNKS
+                        isUnfinished(heard) -> UNFINISHED_CHUNKS
                         else -> SETTLED_CHUNKS
                     }
-                if (unchanged >= patience) break
+                if (unchanged >= patience) return@use recognizer.allText(closed)
+                chunk = record.next()
             }
-            JSONObject(recognizer.finalResult).optString("text").ifBlank { heard }.ifBlank { null }
+            recognizer.allText(closed)
         }
+
+    private fun Recognizer.allText(closed: String): String? = "$closed ${JSONObject(finalResult).optString("text")}".trim().ifBlank { null }
 
     private suspend fun AudioRecord.next(): ShortArray {
         currentCoroutineContext().ensureActive()
@@ -146,15 +153,15 @@ internal class SpokenRequestListener(
     override fun close() = model.close()
 
     private companion object {
-        const val SAMPLE_RATE = SystemDictation.SAMPLE_RATE
+        const val SAMPLE_RATE = 16_000
 
         /** A tenth of a second; the counts below are in these. */
         const val CHUNK = SAMPLE_RATE / 10
         const val RECENT_CHUNKS = 40
         const val MAX_REQUEST_CHUNKS = 120
         const val SILENT_CHUNKS = 50
-        const val VERB_CHUNKS = 25
-        const val SETTLED_CHUNKS = 9
+        const val UNFINISHED_CHUNKS = 25
+        const val SETTLED_CHUNKS = 11
         const val MIN_CONFIDENCE = 0.7
         const val MAX_GAP_S = 0.7
         const val GRAMMAR = "[\"oye orión\", \"[unk]\"]"

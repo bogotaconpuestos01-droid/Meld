@@ -177,4 +177,6 @@
     <string name="meld_good_morning">सुप्रभात</string>
     <string name="meld_good_afternoon">नमस्कार</string>
     <string name="meld_good_evening">शुभ संध्या</string>
+    <string name="meld_car_mode_heard">सुना: “%1$s”</string>
+    <string name="meld_car_mode_not_understood">समझ नहीं आया। फिर से “Oye Orion” और अपना अनुरोध बोलें।</string>
 </resources>
