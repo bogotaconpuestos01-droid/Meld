@@ -175,5 +175,5 @@
     <string name="meld_voice_assistant">IA en los pedidos por voz</string>
     <string name="meld_voice_assistant_description">Envía lo que pides por el micrófono a una IA que escoge las canciones. Usa el proveedor configurado para traducir letras o uno gratuito sin clave.</string>
     <string name="meld_voice_assistant_choosing">Escogiendo canciones…</string>
-    <string name="meld_voice_assistant_failed">La IA no respondió. Buscando de la forma normal.</string>
+    <string name="meld_voice_assistant_failed">La IA está ocupada. Va algo parecido.</string>
 </resources>

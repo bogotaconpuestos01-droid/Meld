@@ -193,5 +193,5 @@
     <string name="meld_voice_assistant">الذكاء الاصطناعي للطلبات الصوتية</string>
     <string name="meld_voice_assistant_description">يرسل ما تطلبه عبر الميكروفون إلى ذكاء اصطناعي يختار الأغاني. يستخدم المزوّد المُعد لترجمة الكلمات أو مزوّدًا مجانيًا دون مفتاح.</string>
     <string name="meld_voice_assistant_choosing">جارٍ اختيار الأغاني…</string>
-    <string name="meld_voice_assistant_failed">لم يستجب الذكاء الاصطناعي. جارٍ البحث العادي.</string>
+    <string name="meld_voice_assistant_failed">الذكاء الاصطناعي مشغول. سيتم تشغيل شيء مشابه.</string>
 </resources>

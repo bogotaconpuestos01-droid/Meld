@@ -198,5 +198,5 @@
     <string name="meld_voice_assistant">AI for spoken requests</string>
     <string name="meld_voice_assistant_description">Sends what you ask the microphone for to an AI that picks the songs. Uses the provider set up for lyrics translation, or a free one without a key.</string>
     <string name="meld_voice_assistant_choosing">Choosing songs…</string>
-    <string name="meld_voice_assistant_failed">The AI did not answer. Searching instead.</string>
+    <string name="meld_voice_assistant_failed">The AI is busy. Playing something similar.</string>
 </resources>

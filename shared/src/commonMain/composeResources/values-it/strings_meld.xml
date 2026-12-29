@@ -175,5 +175,5 @@
     <string name="meld_voice_assistant">IA per le richieste vocali</string>
     <string name="meld_voice_assistant_description">Invia ciò che chiedi al microfono a una IA che sceglie i brani. Usa il provider impostato per la traduzione dei testi o uno gratuito senza chiave.</string>
     <string name="meld_voice_assistant_choosing">Scelta dei brani…</string>
-    <string name="meld_voice_assistant_failed">L'IA non ha risposto. Avvio la ricerca normale.</string>
+    <string name="meld_voice_assistant_failed">L'IA è occupata. Riproduco qualcosa di simile.</string>
 </resources>
