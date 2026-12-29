@@ -190,4 +190,15 @@
     <string name="meld_car_mode_say_choosing">Ya te escojo las canciones</string>
     <string name="meld_car_mode_say_not_found">No encontré esa canción</string>
     <string name="meld_car_mode_say_not_understood">No te entendí</string>
+    <string name="meld_giant_voice">Voz de gigante en el modo carro</string>
+    <string name="meld_giant_voice_description">El modo carro responde como un gigante gruñón, con voz grave. Apágalo para usar la voz normal.</string>
+    <string name="meld_giant_play">¡Grrra! ¡Gigante poner %1$s ahora! ¡Subir volumen al máximo!</string>
+    <string name="meld_giant_list">¡Esta lista ser la más fuerte que existe! ¡Nadie parar este ritmo!</string>
+    <string name="meld_giant_heavy">¡Esta canción tener mucha fuerza! ¡Gigante aplastar el botón de repetir!</string>
+    <string name="meld_giant_party">¡Gigante no querer hablar… Gigante querer escuchar música fuerte!</string>
+    <string name="meld_giant_recommend">¡Escuchar esto, humano! ¡Si no gustar, no hacer enojar a Gigante!</string>
+    <string name="meld_giant_next">¡No! ¡Canción debilucha! ¡Gigante cambiar esto ya!</string>
+    <string name="meld_giant_pause">¡Basta de ruido! ¡Dejar a Gigante en silencio!</string>
+    <string name="meld_giant_not_found">¡Gigante buscar! ¡Gigante no encontrar!</string>
+    <string name="meld_giant_not_understood">¡Gigante no oír bien! ¡Repetir, humano!</string>
 </resources>

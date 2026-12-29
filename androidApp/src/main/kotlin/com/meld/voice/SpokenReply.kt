@@ -22,6 +22,9 @@ internal class SpokenReply(
     suspend fun say(text: String): Boolean {
         if (withTimeoutOrNull(START_TIMEOUT_MS) { ready.await() } != true) return false
         prepare()
+        val giant = CarModeAnswers.giant
+        engine.setPitch(if (giant) GIANT_PITCH else 1f)
+        engine.setSpeechRate(if (giant) GIANT_RATE else 1f)
         val done = CompletableDeferred<Unit>()
         ending = done
         if (engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, UTTERANCE) != TextToSpeech.SUCCESS) return false
@@ -70,6 +73,8 @@ internal class SpokenReply(
     private companion object {
         const val UTTERANCE = "car-mode"
         const val START_TIMEOUT_MS = 1_500L
-        const val SPEECH_TIMEOUT_MS = 8_000L
+        const val SPEECH_TIMEOUT_MS = 10_000L
+        const val GIANT_PITCH = 0.5f
+        const val GIANT_RATE = 0.95f
     }
 }

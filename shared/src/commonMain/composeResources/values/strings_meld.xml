@@ -213,4 +213,15 @@
     <string name="meld_car_mode_say_choosing">Let me choose the songs</string>
     <string name="meld_car_mode_say_not_found">I could not find that</string>
     <string name="meld_car_mode_say_not_understood">I did not catch that</string>
+    <string name="meld_giant_voice">Giant voice in car mode</string>
+    <string name="meld_giant_voice_description">Car mode answers as a grumpy giant, in a deep voice. Turn it off for the normal voice.</string>
+    <string name="meld_giant_play">Grrra! Giant play %1$s now! Volume to the maximum!</string>
+    <string name="meld_giant_list">This list be the strongest there is! Nobody stop this rhythm!</string>
+    <string name="meld_giant_heavy">This song have much strength! Giant smash repeat button!</string>
+    <string name="meld_giant_party">Giant not want to talk… Giant want loud music!</string>
+    <string name="meld_giant_recommend">Listen to this, human! If not like, not make Giant angry!</string>
+    <string name="meld_giant_next">No! Weakling song! Giant change this now!</string>
+    <string name="meld_giant_pause">Enough noise! Leave Giant in silence!</string>
+    <string name="meld_giant_not_found">Giant search! Giant not find!</string>
+    <string name="meld_giant_not_understood">Giant not hear well! Repeat, human!</string>
 </resources>

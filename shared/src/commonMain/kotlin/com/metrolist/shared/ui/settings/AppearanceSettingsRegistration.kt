@@ -539,6 +539,12 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                         description = stringResource(Res.string.meld_voice_assistant_description),
                         checked = settings.voiceAssistantEnabled,
                     ) { settings.voiceAssistantEnabled = it }
+                    switch(
+                        id = "carModeGiantVoice",
+                        title = stringResource(Res.string.meld_giant_voice),
+                        description = stringResource(Res.string.meld_giant_voice_description),
+                        checked = settings.carModeGiantVoice,
+                    ) { settings.carModeGiantVoice = it }
                 }
             }
         }

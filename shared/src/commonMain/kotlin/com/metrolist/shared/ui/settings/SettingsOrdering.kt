@@ -75,6 +75,7 @@ internal fun List<SettingsGroupRegistration>.prioritized(page: SettingsPageId): 
                         "forceBottomNavBar",
                         "voiceSearch",
                         "voiceAssistant",
+                        "carModeGiantVoice",
                     )
                 }
 

@@ -178,4 +178,15 @@
     <string name="meld_car_mode_say_choosing">我来为您挑选歌曲</string>
     <string name="meld_car_mode_say_not_found">没有找到这首歌</string>
     <string name="meld_car_mode_say_not_understood">没有听清</string>
+    <string name="meld_giant_voice">车载模式巨人语音</string>
+    <string name="meld_giant_voice_description">车载模式会像暴躁的巨人一样用低沉的声音回答。关闭后使用普通语音。</string>
+    <string name="meld_giant_play">吼！巨人现在放%1$s！音量开到最大！</string>
+    <string name="meld_giant_list">这个歌单最强！谁也别想停下这节奏！</string>
+    <string name="meld_giant_heavy">这首歌力量大！巨人砸重复按钮！</string>
+    <string name="meld_giant_party">巨人不想说话……巨人要听大声的音乐！</string>
+    <string name="meld_giant_recommend">人类，听这个！不喜欢也别惹巨人生气！</string>
+    <string name="meld_giant_next">不！这歌太弱！巨人马上换！</string>
+    <string name="meld_giant_pause">吵够了！让巨人安静！</string>
+    <string name="meld_giant_not_found">巨人找了！巨人没找到！</string>
+    <string name="meld_giant_not_understood">巨人没听清！人类，再说一遍！</string>
 </resources>

@@ -30,11 +30,6 @@ import com.metrolist.shared.generated.resources.meld_car_mode_failed
 import com.metrolist.shared.generated.resources.meld_car_mode_heard
 import com.metrolist.shared.generated.resources.meld_car_mode_listening
 import com.metrolist.shared.generated.resources.meld_car_mode_not_understood
-import com.metrolist.shared.generated.resources.meld_car_mode_say_choosing
-import com.metrolist.shared.generated.resources.meld_car_mode_say_favorites
-import com.metrolist.shared.generated.resources.meld_car_mode_say_not_found
-import com.metrolist.shared.generated.resources.meld_car_mode_say_not_understood
-import com.metrolist.shared.generated.resources.meld_car_mode_say_playing
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -146,19 +141,19 @@ class CarModeService : Service() {
             val command = heard?.let(::spokenCommand)
             if (command == null) {
                 show(Res.string.meld_car_mode_not_understood)
-                if (!reply.say(getString(Res.string.meld_car_mode_say_not_understood))) beep(ToneGenerator.TONE_PROP_NACK)
+                if (!reply.say(CarModeAnswers.notUnderstood())) beep(ToneGenerator.TONE_PROP_NACK)
                 return
             }
             Toast.makeText(this, getString(Res.string.meld_car_mode_heard, heard.orEmpty()), Toast.LENGTH_LONG).show()
             val previous = player.currentSong.value?.id
             player.carryOut(command) {
-                scope.launch { reply.say(getString(Res.string.meld_car_mode_say_not_found)) }
+                scope.launch { reply.say(CarModeAnswers.notFound()) }
             }
             // The answer is said while the song is looked up. The music stays low until it ends and the new song
-            // starts, or until it is clear that it takes long. Controls answer by themselves.
-            if (command is SpokenCommand.Play) {
-                coroutineScope {
-                    launch { reply.say(answerTo(command, heard.orEmpty())) }
+            // starts, or until it is clear that it takes long.
+            coroutineScope {
+                launch { CarModeAnswers.to(command, heard.orEmpty())?.let { reply.say(it) } }
+                if (command is SpokenCommand.Play) {
                     withTimeoutOrNull(NEW_SONG_WAIT_MS) { player.currentSong.first { it != null && it.id != previous } }
                 }
             }
@@ -166,16 +161,6 @@ class CarModeService : Service() {
             volume?.let(player::setVolumeFromRemote)
         }
     }
-
-    private suspend fun answerTo(
-        command: SpokenCommand.Play,
-        heard: String,
-    ): String =
-        when {
-            command.isDescription -> getString(Res.string.meld_car_mode_say_choosing)
-            command.request.likedSongs -> getString(Res.string.meld_car_mode_say_favorites)
-            else -> getString(Res.string.meld_car_mode_say_playing, command.nameIn(heard))
-        }
 
     private suspend fun beep(tone: Int) {
         val generator =
