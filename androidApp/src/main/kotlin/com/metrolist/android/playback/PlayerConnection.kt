@@ -238,6 +238,11 @@ class PlayerConnection(
         artist: String,
     ): SongItem? = musicService?.findSong(title, artist)
 
+    /** Reads ahead what looking up a spoken request needs. */
+    internal fun prepareSpokenRequest() {
+        musicService?.prepareSpokenRequest()
+    }
+
     private val voiceAssistant = VoiceAssistant(context, scope, this)
 
     internal fun playSpoken(command: SpokenCommand.Play) = voiceAssistant.play(command)

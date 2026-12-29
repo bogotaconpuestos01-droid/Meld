@@ -62,6 +62,7 @@ import com.google.common.util.concurrent.ListenableFuture
 import com.metrolist.android.App
 import com.metrolist.android.MainActivity
 import com.meld.android.local.localFileResource
+import com.meld.spotify.library.SpotifyAutoFolder
 import com.meld.spotify.library.SpotifyInAuto
 import com.metrolist.android.R
 import com.metrolist.android.cast.AndroidMdnsCastDiscovery
@@ -210,6 +211,8 @@ import kotlinx.coroutines.guava.future
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import org.jetbrains.compose.resources.getString
@@ -320,6 +323,7 @@ class MusicService :
     companion object {
         private const val NETWORK_STALL_MS = 7_000L
         private const val SPOTIFY_VOICE_TIMEOUT_MS = 8_000L
+        private const val SPOTIFY_VOICE_LISTS_KEEP_MS = 10 * 60_000L
         private val playbackPersistenceWriter =
             PlaybackPersistenceWriter(
                 writePosition = { Settings.shared.persistentPlaybackPosition = it },
@@ -3776,6 +3780,26 @@ class MusicService :
         }
 
     /** Plays the Spotify list the user named; a plain request has to say its whole name, so songs keep winning. */
+    private val spotifyVoiceListsLock = Mutex()
+    private var spotifyVoiceLists: List<SpotifyAutoFolder> = emptyList()
+    private var spotifyVoiceListsAtMs = 0L
+
+    /** The user's Spotify lists, remembered for a while: a whole library takes several requests to read. */
+    private suspend fun spotifyVoiceLists(spotify: SpotifyInAuto): List<SpotifyAutoFolder> =
+        spotifyVoiceListsLock.withLock {
+            val now = SystemClock.elapsedRealtime()
+            if (spotifyVoiceLists.size <= 1 || now - spotifyVoiceListsAtMs > SPOTIFY_VOICE_LISTS_KEEP_MS) {
+                spotifyVoiceLists = spotify.folders(getString(R.string.liked_songs))
+                spotifyVoiceListsAtMs = now
+            }
+            spotifyVoiceLists
+        }
+
+    internal fun prepareSpokenRequest() {
+        val spotify = SpotifyInAuto.instance()?.takeIf { it.available } ?: return
+        serviceScope.launch { spotifyVoiceLists(spotify) }
+    }
+
     private suspend fun playSpotifyListFromVoice(
         request: VoiceSearchRequest,
         generation: Long,
@@ -3786,7 +3810,7 @@ class MusicService :
         val spotify = SpotifyInAuto.instance()?.takeIf { it.available } ?: return false
         val threshold = if (request.focus == VoiceSearchFocus.PLAYLIST) VoiceSearchMatcher.STRONG_MATCH_THRESHOLD else 1.0
         return withTimeoutOrNull(SPOTIFY_VOICE_TIMEOUT_MS) {
-            val lists = spotify.folders(getString(R.string.liked_songs))
+            val lists = spotifyVoiceLists(spotify)
             val named =
                 if (request.likedSongs) {
                     lists.firstOrNull { spotify.isLikedSongs(it.mediaId) }

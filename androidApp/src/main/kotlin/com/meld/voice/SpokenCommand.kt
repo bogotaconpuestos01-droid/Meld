@@ -34,7 +34,7 @@ private val PREVIOUS = Regex("(la )?(cancion )?anterior|(pon )?la anterior|devue
 
 private val PLAY_VERB =
     Regex(
-        "^((yo )?(quiero|quisiera) (oir|escuchar|que pongas)|reproduce(me)?|reproducir|pon(me|er|ga|game)?|" +
+        "^((yo )?(quiero|quisiera) (oir|escuchar|que pongas)|(re)?produce(me)?|reproducir|pon(me|er|ga|game)?|" +
             "toca(me)?|coloca(me)?|escuchar|play|listen to) ",
     )
 private val LIKED = Regex("^(mis |las |mi )?(canciones )?(que )?(me gustan?|favorit[ao]s)$")
@@ -54,6 +54,11 @@ private val DESCRIPTION =
             "[^ ] sin [^ ]|^(musica |algo de )?(popular|rock|salsa|vallenatos?|reggaeton|rancheras?|merengue|bachata|cumbias?|baladas?|despecho|" +
             "electronica|jazz|corridos|pop|musica clasica|regional mexicano)( |$)",
     )
+
+private val ONLY_VERB = Regex("(quiero|quisiera|(quiero|quisiera) (oir|escuchar)|(re)?produce(me)?|pon(me)?|toca(me)?|coloca(me)?)( la| el| a| una| un| mi)?")
+
+/** Whether [text] is the start of a request whose name is still to come. */
+internal fun isOnlyVerb(text: String): Boolean = ONLY_VERB.matches(text.normalizeForSearch().trim())
 
 /** Reads [text] as Spanish or English; a sentence with no known word in it is the name of what to play. */
 internal fun spokenCommand(text: String): SpokenCommand? {

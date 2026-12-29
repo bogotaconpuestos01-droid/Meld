@@ -177,7 +177,7 @@
     <string name="meld_voice_assistant_choosing">Choix des titres…</string>
     <string name="meld_voice_assistant_failed">L'IA n'a pas répondu. Recherche normale en cours.</string>
     <string name="meld_car_mode">Mode voiture</string>
-    <string name="meld_car_mode_listening">Dites « Oye Orion » et demandez votre musique après le signal.</string>
+    <string name="meld_car_mode_listening">Dites tout d’un trait : « Oye Orion, joue… ».</string>
     <string name="meld_car_mode_downloading">Téléchargement de la reconnaissance vocale (40 Mo). Une seule fois suffit.</string>
     <string name="meld_car_mode_failed">Impossible de démarrer le mode voiture. Vérifiez la connexion et réessayez.</string>
     <string name="meld_good_morning">Bonjour</string>

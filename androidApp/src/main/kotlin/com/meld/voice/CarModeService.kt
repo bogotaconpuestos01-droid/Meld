@@ -11,12 +11,8 @@ import android.content.pm.ServiceInfo
 import android.media.AudioManager
 import android.media.ToneGenerator
 import android.os.Build
-import android.os.Bundle
 import android.os.IBinder
 import android.os.PowerManager
-import android.speech.RecognitionListener
-import android.speech.RecognizerIntent
-import android.speech.SpeechRecognizer
 import android.widget.Toast
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
@@ -32,7 +28,6 @@ import com.metrolist.shared.generated.resources.meld_car_mode
 import com.metrolist.shared.generated.resources.meld_car_mode_downloading
 import com.metrolist.shared.generated.resources.meld_car_mode_failed
 import com.metrolist.shared.generated.resources.meld_car_mode_listening
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -42,6 +37,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
@@ -53,8 +49,8 @@ import timber.log.Timber
 import java.io.IOException
 
 /**
- * Car mode: waits for "Oye Orion", pauses the music, listens to one request and carries it out. It listens only while
- * the user has it on, with a notification that turns it off.
+ * Car mode: waits for "Oye Orion" and the request said with it, lowers the music meanwhile, and carries it out. It
+ * listens only while the user has it on, with a notification that turns it off.
  */
 class CarModeService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
@@ -94,19 +90,17 @@ class CarModeService : Service() {
             val player = GlobalContext.get().get<PlayerConnection>()
             if (!WakePhraseModel.isReady(this)) show(Res.string.meld_car_mode_downloading)
             val directory = WakePhraseModel.prepare(this)
-            val listener = withContext(Dispatchers.IO) { WakePhraseListener(directory) }
+            val listener = withContext(Dispatchers.IO) { SpokenRequestListener(directory) }
             listener.use {
                 show(Res.string.meld_car_mode_listening)
                 while (true) {
                     try {
-                        it.await()
+                        attend(it, player)
                     } catch (error: IOException) {
                         // A call or another app has the microphone.
                         Timber.w(error, "Car mode lost the microphone")
                         delay(MICROPHONE_RETRY_MS)
-                        continue
                     }
-                    attend(player)
                 }
             }
         } catch (error: IOException) {
@@ -120,16 +114,63 @@ class CarModeService : Service() {
         }
     }
 
-    private suspend fun attend(player: PlayerConnection) {
-        val wasPlaying = player.wantsPlaybackState.value
-        if (wasPlaying) player.pausePlayback()
-        beep(ToneGenerator.TONE_PROP_BEEP2)
-        val command = listen()?.let(::spokenCommand)
-        if (command == null) beep(ToneGenerator.TONE_PROP_NACK)
-        // The music goes on while a song is looked up.
-        if (wasPlaying && command != SpokenCommand.Pause) player.resumePlayback()
-        command?.let(player::carryOut)
+    private suspend fun attend(
+        listener: SpokenRequestListener,
+        player: PlayerConnection,
+    ) {
+        var dictation: SystemDictation? = null
+        var volume: Float? = null
+        var wasPlaying = false
+        try {
+            val heard =
+                listener.listen {
+                    withContext(Dispatchers.Main) {
+                        wasPlaying = player.wantsPlaybackState.value
+                        // While casting this is the television's volume, not the phone's.
+                        if (!player.castState.value.isConnected) {
+                            val current = player.volume.value
+                            volume = current
+                            player.setVolumeFromRemote(current * LOWERED_VOLUME)
+                        }
+                        player.prepareSpokenRequest()
+                        SystemDictation.start(this@CarModeService, scope).also { dictation = it }
+                    }
+                }
+            val command = understood(heard, dictation)
+            dictation?.close()
+            dictation = null
+            if (command == null) {
+                beep(ToneGenerator.TONE_PROP_NACK)
+                return
+            }
+            // The phone's recognizer may have stopped the music to listen.
+            if (wasPlaying && command != SpokenCommand.Pause && !player.wantsPlaybackState.value) player.resumePlayback()
+            val previous = player.currentSong.value?.id
+            player.carryOut(command)
+            // What was playing stays low until the new song starts, or until it is clear that it takes long.
+            if (command is SpokenCommand.Play) {
+                withTimeoutOrNull(NEW_SONG_WAIT_MS) { player.currentSong.first { it != null && it.id != previous } }
+            }
+        } finally {
+            dictation?.close()
+            volume?.let(player::setVolumeFromRemote)
+        }
     }
+
+    /** A control is carried out as heard on the device; for a name, the phone's recognizer gets a moment to do better. */
+    private suspend fun understood(
+        heard: String?,
+        dictation: SystemDictation?,
+    ): SpokenCommand? {
+        val command = heard?.let(::spokenCommand)
+        if (command != null && command !is SpokenCommand.Play) return command
+        val better = dictation?.finish(SYSTEM_ANSWER_WAIT_MS) ?: return command
+        // One that ignored the audio it was given listened by itself and missed the beginning.
+        if (heard != null && better.wordCount() < heard.wordCount() - 1) return command
+        return spokenCommand(better) ?: command
+    }
+
+    private fun String.wordCount(): Int = split(' ').count(String::isNotBlank)
 
     private suspend fun beep(tone: Int) {
         val generator =
@@ -144,52 +185,6 @@ class CarModeService : Service() {
             delay(TONE_MS.toLong())
         } finally {
             generator.release()
-        }
-    }
-
-    /** What the user says next, or null when nothing is understood. */
-    private suspend fun listen(): String? {
-        if (!SpeechRecognizer.isRecognitionAvailable(this)) return null
-        val said = CompletableDeferred<String?>()
-        val recognizer = SpeechRecognizer.createSpeechRecognizer(this)
-        try {
-            recognizer.setRecognitionListener(
-                object : RecognitionListener {
-                    override fun onResults(results: Bundle?) {
-                        said.complete(results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull())
-                    }
-
-                    override fun onError(error: Int) {
-                        Timber.w("Speech recognition failed: %d", error)
-                        said.complete(null)
-                    }
-
-                    override fun onReadyForSpeech(params: Bundle?) = Unit
-
-                    override fun onBeginningOfSpeech() = Unit
-
-                    override fun onRmsChanged(rmsdB: Float) = Unit
-
-                    override fun onBufferReceived(buffer: ByteArray?) = Unit
-
-                    override fun onEndOfSpeech() = Unit
-
-                    override fun onPartialResults(partialResults: Bundle?) = Unit
-
-                    override fun onEvent(
-                        eventType: Int,
-                        params: Bundle?,
-                    ) = Unit
-                },
-            )
-            recognizer.startListening(
-                Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
-                    .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                    .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1),
-            )
-            return withTimeoutOrNull(REQUEST_TIMEOUT_MS) { said.await() }
-        } finally {
-            recognizer.destroy()
         }
     }
 
@@ -249,7 +244,9 @@ class CarModeService : Service() {
         private const val CHANNEL_ID = "car_mode"
         private const val NOTIFICATION_ID = 7_301
         private const val MICROPHONE_RETRY_MS = 3_000L
-        private const val REQUEST_TIMEOUT_MS = 12_000L
+        private const val SYSTEM_ANSWER_WAIT_MS = 1_200L
+        private const val NEW_SONG_WAIT_MS = 4_000L
+        private const val LOWERED_VOLUME = 0.1f
         private const val TONE_MS = 200
         private const val TONE_VOLUME = 90
 

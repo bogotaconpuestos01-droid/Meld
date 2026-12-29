@@ -195,7 +195,7 @@
     <string name="meld_voice_assistant_choosing">جارٍ اختيار الأغاني…</string>
     <string name="meld_voice_assistant_failed">لم يستجب الذكاء الاصطناعي. جارٍ البحث العادي.</string>
     <string name="meld_car_mode">وضع السيارة</string>
-    <string name="meld_car_mode_listening">قل «Oye Orion» ثم اطلب الموسيقى بعد النغمة.</string>
+    <string name="meld_car_mode_listening">قل الطلب دفعة واحدة: «Oye Orion، شغّل…».</string>
     <string name="meld_car_mode_downloading">جارٍ تنزيل أداة التعرّف على الصوت (40 ميغابايت). يحدث هذا مرة واحدة فقط.</string>
     <string name="meld_car_mode_failed">تعذّر تشغيل وضع السيارة. تحقق من الاتصال وحاول مرة أخرى.</string>
     <string name="meld_good_morning">صباح الخير</string>
