@@ -24,3 +24,8 @@
 -keepclassmembers class rikka.shizuku.Shizuku {
     private static rikka.shizuku.ShizukuRemoteProcess newProcess(java.lang.String[], java.lang.String[], java.lang.String);
 }
+
+# Vosk hears the car mode wake phrase through JNA, which binds classes and members by name.
+-keep class com.sun.jna.** { *; }
+-keep class org.vosk.** { *; }
+-dontwarn java.awt.**

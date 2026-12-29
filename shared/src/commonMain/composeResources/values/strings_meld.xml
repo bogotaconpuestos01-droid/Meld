@@ -199,4 +199,8 @@
     <string name="meld_voice_assistant_description">Sends what you ask the microphone for to an AI that picks the songs. Uses the provider set up for lyrics translation, or a free one without a key.</string>
     <string name="meld_voice_assistant_choosing">Choosing songs…</string>
     <string name="meld_voice_assistant_failed">The AI did not answer. Searching instead.</string>
+    <string name="meld_car_mode">Car mode</string>
+    <string name="meld_car_mode_listening">Say “Oye Orion” and ask for music after the tone.</string>
+    <string name="meld_car_mode_downloading">Downloading the voice recognizer (40 MB). This happens only once.</string>
+    <string name="meld_car_mode_failed">Car mode could not start. Check the connection and try again.</string>
 </resources>

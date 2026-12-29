@@ -547,6 +547,10 @@ dependencies {
     implementation(libs.okhttp)
     implementation(libs.splashscreen)
 
+    // Hears the car mode wake phrase. JNA's Android libraries are only in its AAR.
+    implementation(libs.vosk.android) { isTransitive = false }
+    implementation("net.java.dev.jna:jna:${libs.versions.jna.get()}@aar")
+
     if (includeCrashReporting) {
         standardReleaseImplementation(libs.sentry.android.ndk)
         standardBenchmarkImplementation(libs.sentry.android.ndk)

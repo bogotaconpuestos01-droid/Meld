@@ -176,4 +176,8 @@
     <string name="meld_voice_assistant_description">Envía lo que pides por el micrófono a una IA que escoge las canciones. Usa el proveedor configurado para traducir letras o uno gratuito sin clave.</string>
     <string name="meld_voice_assistant_choosing">Escogiendo canciones…</string>
     <string name="meld_voice_assistant_failed">La IA no respondió. Buscando de la forma normal.</string>
+    <string name="meld_car_mode">Modo carro</string>
+    <string name="meld_car_mode_listening">Di «Oye Orion» y pide la música después del tono.</string>
+    <string name="meld_car_mode_downloading">Descargando el reconocedor de voz (40 MB). Solo pasa una vez.</string>
+    <string name="meld_car_mode_failed">No se pudo activar el modo carro. Revisa la conexión e intenta otra vez.</string>
 </resources>

@@ -34,14 +34,7 @@ internal fun VoiceRequestButton(modifier: Modifier = Modifier) {
         rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             if (result.resultCode != Activity.RESULT_OK) return@rememberLauncherForActivityResult
             val said = result.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
-            when (val command = said?.let(::spokenCommand)) {
-                null -> Unit
-                SpokenCommand.Pause -> playerConnection.pausePlayback()
-                SpokenCommand.Resume -> playerConnection.resumePlayback()
-                SpokenCommand.Next -> playerConnection.skipToNextTrack()
-                SpokenCommand.Previous -> playerConnection.skipToPreviousTrack()
-                is SpokenCommand.Play -> playerConnection.playSpoken(command)
-            }
+            said?.let(::spokenCommand)?.let(playerConnection::carryOut)
         }
     FloatingActionButton(
         onClick = {

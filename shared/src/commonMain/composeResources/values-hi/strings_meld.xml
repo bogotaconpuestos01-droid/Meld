@@ -170,4 +170,8 @@
     <string name="meld_voice_assistant_description">माइक्रोफ़ोन पर आपका अनुरोध AI को भेजता है, जो गाने चुनता है। बोल के अनुवाद के लिए सेट प्रदाता या बिना कुंजी वाला मुफ़्त प्रदाता इस्तेमाल होता है।</string>
     <string name="meld_voice_assistant_choosing">गाने चुने जा रहे हैं…</string>
     <string name="meld_voice_assistant_failed">AI ने जवाब नहीं दिया। सामान्य खोज की जा रही है।</string>
+    <string name="meld_car_mode">कार मोड</string>
+    <string name="meld_car_mode_listening">“Oye Orion” कहें और बीप के बाद संगीत माँगें।</string>
+    <string name="meld_car_mode_downloading">आवाज़ पहचानने वाला मॉडल डाउनलोड हो रहा है (40 MB)। ऐसा सिर्फ़ एक बार होगा।</string>
+    <string name="meld_car_mode_failed">कार मोड शुरू नहीं हो सका। कनेक्शन जाँचें और फिर कोशिश करें।</string>
 </resources>

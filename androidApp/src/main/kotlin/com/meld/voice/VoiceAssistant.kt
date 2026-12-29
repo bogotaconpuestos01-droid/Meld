@@ -201,3 +201,13 @@ internal class VoiceAssistant(
             }
     }
 }
+
+internal fun PlayerConnection.carryOut(command: SpokenCommand) {
+    when (command) {
+        SpokenCommand.Pause -> pausePlayback()
+        SpokenCommand.Resume -> resumePlayback()
+        SpokenCommand.Next -> skipToNextTrack()
+        SpokenCommand.Previous -> skipToPreviousTrack()
+        is SpokenCommand.Play -> playSpoken(command)
+    }
+}

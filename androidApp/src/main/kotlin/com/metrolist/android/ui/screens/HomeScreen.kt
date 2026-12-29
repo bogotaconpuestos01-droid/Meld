@@ -61,6 +61,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.meld.voice.CarModeButton
 import com.meld.voice.VoiceRequestButton
 import com.metrolist.android.LocalMiniPlayerBottomInset
 import com.metrolist.android.LocalStartupPresentation
@@ -500,6 +501,7 @@ private fun HomeFloatingActions(
                     contentDescription = stringResource(Res.string.shuffle),
                 )
             }
+            CarModeButton()
             VoiceRequestButton()
         }
     }

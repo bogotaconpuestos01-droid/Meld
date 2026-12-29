@@ -176,4 +176,8 @@
     <string name="meld_voice_assistant_description">Invia ciò che chiedi al microfono a una IA che sceglie i brani. Usa il provider impostato per la traduzione dei testi o uno gratuito senza chiave.</string>
     <string name="meld_voice_assistant_choosing">Scelta dei brani…</string>
     <string name="meld_voice_assistant_failed">L'IA non ha risposto. Avvio la ricerca normale.</string>
+    <string name="meld_car_mode">Modalità auto</string>
+    <string name="meld_car_mode_listening">Di’ «Oye Orion» e chiedi la musica dopo il segnale.</string>
+    <string name="meld_car_mode_downloading">Download del riconoscimento vocale (40 MB). Avviene una sola volta.</string>
+    <string name="meld_car_mode_failed">Impossibile avviare la modalità auto. Controlla la connessione e riprova.</string>
 </resources>

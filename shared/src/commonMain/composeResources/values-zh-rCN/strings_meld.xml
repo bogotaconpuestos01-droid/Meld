@@ -164,4 +164,8 @@
     <string name="meld_voice_assistant_description">将您对麦克风说的内容发送给 AI 来挑选歌曲。使用为歌词翻译设置的提供商，或无需密钥的免费提供商。</string>
     <string name="meld_voice_assistant_choosing">正在挑选歌曲…</string>
     <string name="meld_voice_assistant_failed">AI 没有响应，改用普通搜索。</string>
+    <string name="meld_car_mode">车载模式</string>
+    <string name="meld_car_mode_listening">说“Oye Orion”，提示音后说出想听的音乐。</string>
+    <string name="meld_car_mode_downloading">正在下载语音识别模型（40 MB），仅需一次。</string>
+    <string name="meld_car_mode_failed">无法启动车载模式。请检查网络连接后重试。</string>
 </resources>
