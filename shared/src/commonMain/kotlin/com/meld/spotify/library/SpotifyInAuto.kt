@@ -105,6 +105,8 @@ class SpotifyInAuto(
         return true
     }
 
+    fun isLikedSongs(mediaId: String): Boolean = mediaId == LIKED
+
     private fun queueSource(mediaId: String): String? =
         when {
             mediaId == LIKED -> queueSourceOf(SpotifyCollectionType.LIKED, "")

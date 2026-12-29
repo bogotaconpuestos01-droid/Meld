@@ -27,7 +27,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SmallFloatingActionButton
@@ -62,6 +61,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.meld.voice.VoiceRequestButton
 import com.metrolist.android.LocalMiniPlayerBottomInset
 import com.metrolist.android.LocalStartupPresentation
 import com.metrolist.android.playback.LocalPlayerConnection
@@ -499,15 +499,16 @@ private fun HomeFloatingActions(
                     contentDescription = stringResource(Res.string.recognize_music),
                 )
             }
-            FloatingActionButton(
+            SmallFloatingActionButton(
                 onClick = onShuffle,
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(8.dp),
             ) {
                 Icon(
                     imageVector = MetrolistIcons.Rounded.Shuffle,
                     contentDescription = stringResource(Res.string.shuffle),
                 )
             }
+            VoiceRequestButton()
         }
     }
 }

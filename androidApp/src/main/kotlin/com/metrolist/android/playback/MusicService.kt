@@ -319,6 +319,7 @@ class MusicService :
     KoinComponent {
     companion object {
         private const val NETWORK_STALL_MS = 7_000L
+        private const val SPOTIFY_VOICE_TIMEOUT_MS = 8_000L
         private val playbackPersistenceWriter =
             PlaybackPersistenceWriter(
                 writePosition = { Settings.shared.persistentPlaybackPosition = it },
@@ -3774,10 +3775,39 @@ class MusicService :
             }
         }
 
+    /** Plays the Spotify list the user named; a plain request has to say its whole name, so songs keep winning. */
+    private suspend fun playSpotifyListFromVoice(
+        request: VoiceSearchRequest,
+        generation: Long,
+    ): Boolean {
+        if (request.focus != VoiceSearchFocus.PLAYLIST && request.focus != VoiceSearchFocus.ANY) return false
+        if (request.matchQuery.isBlank() || AndroidListenTogetherManager.isGuestPlaybackLocked) return false
+        if (!PlaybackNetworkStateStore.current.connected) return false
+        val spotify = SpotifyInAuto.instance()?.takeIf { it.available } ?: return false
+        val threshold = if (request.focus == VoiceSearchFocus.PLAYLIST) VoiceSearchMatcher.STRONG_MATCH_THRESHOLD else 1.0
+        return withTimeoutOrNull(SPOTIFY_VOICE_TIMEOUT_MS) {
+            val lists = spotify.folders(getString(R.string.liked_songs))
+            val named =
+                if (request.likedSongs) {
+                    lists.firstOrNull { spotify.isLikedSongs(it.mediaId) }
+                } else {
+                    lists
+                        .map { it to VoiceSearchMatcher.score(request.matchQuery, it.title) }
+                        .filter { it.second >= threshold }
+                        .maxByOrNull { it.second }
+                        ?.first
+                }
+            val list = named ?: return@withTimeoutOrNull false
+            val first = spotify.tracks(list.mediaId)?.firstOrNull() ?: return@withTimeoutOrNull false
+            automotivePlaybackRequestGate.isCurrentGeneration(generation) && spotify.play(list.mediaId, first.id)
+        } == true
+    }
+
     internal fun playFromSearch(request: VoiceSearchRequest) {
         val generation = PlaybackSelections.reserve()
         serviceScope.launch {
             automotivePlaybackRequestGate.start(AndroidListenTogetherManager.isGuestPlaybackLocked, generation)
+            if (playSpotifyListFromVoice(request, generation)) return@launch
             val result =
                 try {
                     resolveVoicePlayback(request, generation)

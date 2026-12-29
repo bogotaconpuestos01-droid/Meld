@@ -17,6 +17,7 @@ internal data class VoiceSearchRequest(
     val album: String = "",
     val title: String = "",
     val playlist: String = "",
+    val likedSongs: Boolean = false,
 ) {
     val matchQuery: String
         get() =
