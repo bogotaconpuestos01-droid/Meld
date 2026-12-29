@@ -11,6 +11,8 @@ import android.widget.Toast
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.media3.common.Player
+import com.meld.voice.SpokenCommand
+import com.meld.voice.VoiceAssistant
 import com.metrolist.android.R
 import com.metrolist.android.deviceconnect.AndroidDeviceConnect
 import com.metrolist.android.deviceconnect.toDeviceConnectRepeatMode
@@ -223,10 +225,22 @@ class PlayerConnection(
     private val context: Context,
     private val scope: CoroutineScope,
 ) : PlayerSession {
-    internal fun playFromSearch(request: VoiceSearchRequest) {
+    internal fun playFromSearch(
+        request: VoiceSearchRequest,
+        onNothingFound: () -> Unit = {},
+    ) {
         Settings.shared.pendingContinuePlayback = false
-        playWhenConnected(reserveExplicitPlaybackGeneration()) { musicService?.playFromSearch(request) }
+        playWhenConnected(reserveExplicitPlaybackGeneration()) { musicService?.playFromSearch(request, onNothingFound) }
     }
+
+    internal suspend fun findSong(
+        title: String,
+        artist: String,
+    ): SongItem? = musicService?.findSong(title, artist)
+
+    private val voiceAssistant = VoiceAssistant(context, scope, this)
+
+    internal fun playSpoken(command: SpokenCommand.Play) = voiceAssistant.play(command)
 
     private var musicService: MusicService? = null
     val playbackCommandGeneration: Long get() = musicService?.playbackCommandGeneration ?: 0L

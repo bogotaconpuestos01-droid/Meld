@@ -166,4 +166,8 @@
     <string name="meld_auto_order_description">पसंद किए गए गाने और अपनी प्लेलिस्ट को खींचकर उस क्रम में रखें जिसमें कार उन्हें दिखाए। नई प्लेलिस्ट सबसे नीचे जाती हैं।</string>
     <string name="meld_liked_order_report">पसंद किए गए गानों के क्रम की रिपोर्ट कॉपी करें</string>
     <string name="meld_liked_order_report_description">पसंद किए गए गानों के क्रम में गड़बड़ी की रिपोर्ट के लिए। इसमें केवल स्थान और तारीखें होती हैं: कोई गाना, कलाकार या खाता नहीं।</string>
+    <string name="meld_voice_assistant">बोलकर किए अनुरोधों के लिए AI</string>
+    <string name="meld_voice_assistant_description">माइक्रोफ़ोन पर आपका अनुरोध AI को भेजता है, जो गाने चुनता है। बोल के अनुवाद के लिए सेट प्रदाता या बिना कुंजी वाला मुफ़्त प्रदाता इस्तेमाल होता है।</string>
+    <string name="meld_voice_assistant_choosing">गाने चुने जा रहे हैं…</string>
+    <string name="meld_voice_assistant_failed">AI ने जवाब नहीं दिया। सामान्य खोज की जा रही है।</string>
 </resources>

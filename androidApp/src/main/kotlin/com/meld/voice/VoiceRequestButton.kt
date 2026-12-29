@@ -40,7 +40,7 @@ internal fun VoiceRequestButton(modifier: Modifier = Modifier) {
                 SpokenCommand.Resume -> playerConnection.resumePlayback()
                 SpokenCommand.Next -> playerConnection.skipToNextTrack()
                 SpokenCommand.Previous -> playerConnection.skipToPreviousTrack()
-                is SpokenCommand.Play -> playerConnection.playFromSearch(command.request)
+                is SpokenCommand.Play -> playerConnection.playSpoken(command)
             }
         }
     FloatingActionButton(

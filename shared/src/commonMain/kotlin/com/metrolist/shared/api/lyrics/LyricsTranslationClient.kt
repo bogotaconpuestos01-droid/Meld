@@ -416,6 +416,36 @@ class LyricsTranslationClient(
         }
     }
 
+    /**
+     * Asks the AI provider set up for lyrics for a JSON object, or a provider that needs no key when none is set up.
+     */
+    suspend fun answerJson(
+        systemPrompt: String,
+        userPrompt: String,
+        schemaName: String,
+        schema: JsonObject,
+        maxTokens: Int,
+    ): Result<JsonObject> {
+        val settings = Settings.shared
+        val (key, url) = settings.lyricsAiCredentials(settings.lyricsAiProvider)
+        val chosen = AiProviderPresets.find(settings.lyricsAiProvider)?.takeIf { it.isAi && key.isNotBlank() }
+        val preset =
+            chosen ?: AiProviderPresets.all.firstOrNull { it.keyless }
+                ?: return Result.failure(IllegalStateException("No AI provider is available"))
+        return requestStructuredAi(
+            provider = preset.id,
+            apiKey = if (chosen != null) key else "",
+            baseUrl = if (chosen != null) url.ifBlank { preset.endpoint } else preset.endpoint,
+            model = if (chosen != null) settings.lyricsAiModel.ifBlank { preset.defaultModel } else preset.defaultModel,
+            systemPrompt = systemPrompt,
+            userPrompt = userPrompt,
+            schemaName = schemaName,
+            schema = schema,
+            maxTokens = maxTokens,
+            temperature = 0.7,
+        ).mapCatching { checkNotNull(parseJsonObjectPayload(it)) { "AI response held no JSON object" } }
+    }
+
     private class FreeModelSession {
         val lock = Mutex()
         val throttled = mutableMapOf<String, Long>()

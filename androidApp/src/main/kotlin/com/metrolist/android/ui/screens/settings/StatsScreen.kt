@@ -11,7 +11,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import com.metrolist.android.LocalMiniPlayerBottomInset
@@ -94,11 +93,6 @@ fun StatsScreen(
 ) {
     val context = LocalContext.current
     val shareLabel = stringResource(Res.string.share)
-    var showWrapped by rememberSaveable { mutableStateOf(false) }
-    if (showWrapped) {
-        AndroidWrappedScreen(onBack = { showWrapped = false })
-        return
-    }
     val uiState by viewModel.uiState.collectAsState()
     val playItem = rememberStatisticsPlaybackAction()
     val itemJob = remember { mutableStateOf<Job?>(null) }
@@ -137,7 +131,6 @@ fun StatsScreen(
         onItemMenu = openItemMenu,
         onNavigateBack = onNavigateBack,
         bottomContentPadding = LocalMiniPlayerBottomInset.current,
-        onOpenWrapped = { showWrapped = true },
     )
 }
 

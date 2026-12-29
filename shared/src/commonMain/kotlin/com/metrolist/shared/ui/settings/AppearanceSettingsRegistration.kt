@@ -533,6 +533,12 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                         description = stringResource(Res.string.voice_search_setting_desc),
                         checked = settings.voiceSearchEnabled,
                     ) { settings.voiceSearchEnabled = it }
+                    switch(
+                        id = "voiceAssistant",
+                        title = stringResource(Res.string.meld_voice_assistant),
+                        description = stringResource(Res.string.meld_voice_assistant_description),
+                        checked = settings.voiceAssistantEnabled,
+                    ) { settings.voiceAssistantEnabled = it }
                 }
             }
         }

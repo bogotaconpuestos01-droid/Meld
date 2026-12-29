@@ -18,6 +18,8 @@ internal data class VoiceSearchRequest(
     val title: String = "",
     val playlist: String = "",
     val likedSongs: Boolean = false,
+    /** Reports nothing to the user when the search finds nothing. */
+    val quiet: Boolean = false,
 ) {
     val matchQuery: String
         get() =

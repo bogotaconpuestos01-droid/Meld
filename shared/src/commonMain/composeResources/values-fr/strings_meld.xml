@@ -172,4 +172,8 @@
     <string name="meld_auto_order_description">Faites glisser Titres likés et vos playlists dans l'ordre où la voiture doit les afficher. Les nouvelles playlists vont à la fin.</string>
     <string name="meld_liked_order_report">Copier un rapport sur l'ordre des titres likés</string>
     <string name="meld_liked_order_report_description">Pour signaler un problème dans l'ordre de vos titres likés. Il ne contient que des positions et des dates : aucun titre, artiste ou compte.</string>
+    <string name="meld_voice_assistant">IA pour les demandes vocales</string>
+    <string name="meld_voice_assistant_description">Envoie ce que vous demandez au micro à une IA qui choisit les titres. Utilise le fournisseur configuré pour traduire les paroles ou un service gratuit sans clé.</string>
+    <string name="meld_voice_assistant_choosing">Choix des titres…</string>
+    <string name="meld_voice_assistant_failed">L'IA n'a pas répondu. Recherche normale en cours.</string>
 </resources>

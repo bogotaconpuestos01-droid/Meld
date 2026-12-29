@@ -172,4 +172,8 @@
     <string name="meld_auto_order_description">Arrastra Canciones que te gustan y tus playlists al orden en que el coche debe mostrarlas. Las playlists nuevas van al final.</string>
     <string name="meld_liked_order_report">Copiar un informe del orden de las canciones que te gustan</string>
     <string name="meld_liked_order_report_description">Para informar de un error en el orden de las canciones que te gustan. Solo contiene posiciones y fechas: ninguna canción, artista ni cuenta.</string>
+    <string name="meld_voice_assistant">IA en los pedidos por voz</string>
+    <string name="meld_voice_assistant_description">Envía lo que pides por el micrófono a una IA que escoge las canciones. Usa el proveedor configurado para traducir letras o uno gratuito sin clave.</string>
+    <string name="meld_voice_assistant_choosing">Escogiendo canciones…</string>
+    <string name="meld_voice_assistant_failed">La IA no respondió. Buscando de la forma normal.</string>
 </resources>

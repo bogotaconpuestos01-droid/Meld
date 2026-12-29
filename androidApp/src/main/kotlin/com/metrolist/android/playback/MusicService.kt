@@ -3803,7 +3803,19 @@ class MusicService :
         } == true
     }
 
-    internal fun playFromSearch(request: VoiceSearchRequest) {
+    /** The song on YouTube Music or in the library that is [title] by [artist], or null. */
+    internal suspend fun findSong(
+        title: String,
+        artist: String,
+    ): SongItem? {
+        val request = VoiceSearchRequest(query = title, focus = VoiceSearchFocus.SONG, artist = artist, title = title)
+        return withContext(Dispatchers.IO) { request.bestMatch(automotiveLibrary.searchSongs(request.searchQuery, artist = artist)) }
+    }
+
+    internal fun playFromSearch(
+        request: VoiceSearchRequest,
+        onNothingFound: () -> Unit = {},
+    ) {
         val generation = PlaybackSelections.reserve()
         serviceScope.launch {
             automotivePlaybackRequestGate.start(AndroidListenTogetherManager.isGuestPlaybackLocked, generation)
@@ -3812,6 +3824,7 @@ class MusicService :
                 try {
                     resolveVoicePlayback(request, generation)
                 } catch (error: IllegalArgumentException) {
+                    if (automotivePlaybackRequestGate.isCurrentGeneration(generation)) onNothingFound()
                     return@launch
                 }
             media3Player?.apply {
@@ -3895,8 +3908,10 @@ class MusicService :
             }
         if (songs.songs.isEmpty()) {
             val message = getString(Res.string.search_no_results)
-            showPlaybackErrorToast(message)
-            Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+            if (!request.quiet) {
+                showPlaybackErrorToast(message)
+                Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+            }
             throw IllegalArgumentException(message)
         }
         return songs

@@ -562,6 +562,7 @@ class Settings(
     var floatingTopBar by preference(FloatingTopBarKey, false)
     var floatingSearch by preference(false)
     var voiceSearchEnabled by preference(VoiceSearchEnabledKey, true)
+    var voiceAssistantEnabled by preference(true)
 
     var playerCanvasEnabled by preference(false)
 

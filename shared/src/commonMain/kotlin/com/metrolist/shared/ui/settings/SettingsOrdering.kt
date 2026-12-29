@@ -74,6 +74,7 @@ internal fun List<SettingsGroupRegistration>.prioritized(page: SettingsPageId): 
                         "slimNavigation",
                         "forceBottomNavBar",
                         "voiceSearch",
+                        "voiceAssistant",
                     )
                 }
 

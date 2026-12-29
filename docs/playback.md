@@ -127,3 +127,5 @@ A seek during FCast startup updates the pending position used to accept receiver
 ## Voice requests on Android
 
 The microphone button on Home listens to one Spanish or English request and carries it out: pause, resume, next, previous, or play a song, artist, album or playlist. `com.meld.voice.SpokenCommand` reads the sentence. Playlists are looked up by name in the connected Spotify library first, then in the app library.
+
+A sentence that describes the music instead of naming it, or one the search finds nothing for, goes to `com.meld.voice.VoiceAssistant`. It asks an AI for a list of songs, looks each one up and plays those that exist. The AI is the provider set up for lyrics translation when it has a key, otherwise the first keyless preset. The sentence is sent, plus the current song when the sentence refers to it; listening history is not. With no connection, no answer, or `voiceAssistantEnabled` off, the ordinary search handles the request.
