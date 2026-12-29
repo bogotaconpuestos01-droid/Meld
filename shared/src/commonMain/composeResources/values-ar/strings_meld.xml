@@ -203,4 +203,9 @@
     <string name="meld_good_evening">مساء الخير</string>
     <string name="meld_car_mode_heard">سمعت: «%1$s»</string>
     <string name="meld_car_mode_not_understood">لم أفهم. قل «Oye Orion» وطلبك مرة أخرى.</string>
+    <string name="meld_car_mode_say_playing">جارٍ تشغيل %1$s على Orion Music</string>
+    <string name="meld_car_mode_say_favorites">جارٍ تشغيل أغانيك المفضلة</string>
+    <string name="meld_car_mode_say_choosing">سأختار لك الأغاني</string>
+    <string name="meld_car_mode_say_not_found">لم أجد هذه الأغنية</string>
+    <string name="meld_car_mode_say_not_understood">لم أفهم</string>
 </resources>

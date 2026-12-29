@@ -173,4 +173,9 @@
     <string name="meld_good_evening">晚上好</string>
     <string name="meld_car_mode_heard">听到：“%1$s”</string>
     <string name="meld_car_mode_not_understood">没有听清。请再说一次“Oye Orion”和您的请求。</string>
+    <string name="meld_car_mode_say_playing">正在 Orion Music 播放%1$s</string>
+    <string name="meld_car_mode_say_favorites">正在播放您喜欢的歌曲</string>
+    <string name="meld_car_mode_say_choosing">我来为您挑选歌曲</string>
+    <string name="meld_car_mode_say_not_found">没有找到这首歌</string>
+    <string name="meld_car_mode_say_not_understood">没有听清</string>
 </resources>

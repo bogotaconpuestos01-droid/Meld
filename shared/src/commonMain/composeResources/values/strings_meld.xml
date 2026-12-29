@@ -208,4 +208,9 @@
     <string name="meld_good_evening">Good evening</string>
     <string name="meld_car_mode_heard">Heard: “%1$s”</string>
     <string name="meld_car_mode_not_understood">I did not catch that. Say “Oye Orion” and your request again.</string>
+    <string name="meld_car_mode_say_playing">Playing %1$s on Orion Music</string>
+    <string name="meld_car_mode_say_favorites">Playing your favorite songs</string>
+    <string name="meld_car_mode_say_choosing">Let me choose the songs</string>
+    <string name="meld_car_mode_say_not_found">I could not find that</string>
+    <string name="meld_car_mode_say_not_understood">I did not catch that</string>
 </resources>

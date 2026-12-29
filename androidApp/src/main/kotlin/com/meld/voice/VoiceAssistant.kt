@@ -49,18 +49,25 @@ internal class VoiceAssistant(
     private val available: Boolean
         get() = Settings.shared.voiceAssistantEnabled && PlaybackNetworkStateStore.current.connected
 
-    fun play(command: SpokenCommand.Play) {
+    /** [onNothingFound] is called when neither the search nor the AI found anything to play. */
+    fun play(
+        command: SpokenCommand.Play,
+        onNothingFound: () -> Unit,
+    ) {
         job?.cancel()
         when {
-            !available -> player.playFromSearch(command.request)
+            !available -> player.playFromSearch(command.request, onNothingFound)
 
-            command.isDescription -> choose(command)
+            command.isDescription -> choose(command, onNothingFound)
 
-            else -> player.playFromSearch(command.request.copy(quiet = true)) { choose(command) }
+            else -> player.playFromSearch(command.request.copy(quiet = true)) { choose(command, onNothingFound) }
         }
     }
 
-    private fun choose(command: SpokenCommand.Play) {
+    private fun choose(
+        command: SpokenCommand.Play,
+        onNothingFound: () -> Unit,
+    ) {
         job?.cancel()
         job =
             scope.launch {
@@ -81,7 +88,7 @@ internal class VoiceAssistant(
                     withContext(Dispatchers.Main) { player.playQueue(songs, queueTitle = chosen?.title) }
                 } else {
                     show(Res.string.meld_voice_assistant_failed)
-                    withContext(Dispatchers.Main) { player.playFromSearch(command.request) }
+                    withContext(Dispatchers.Main) { player.playFromSearch(command.request, onNothingFound) }
                 }
             }
     }
@@ -202,12 +209,15 @@ internal class VoiceAssistant(
     }
 }
 
-internal fun PlayerConnection.carryOut(command: SpokenCommand) {
+internal fun PlayerConnection.carryOut(
+    command: SpokenCommand,
+    onNothingFound: () -> Unit = {},
+) {
     when (command) {
         SpokenCommand.Pause -> pausePlayback()
         SpokenCommand.Resume -> resumePlayback()
         SpokenCommand.Next -> skipToNextTrack()
         SpokenCommand.Previous -> skipToPreviousTrack()
-        is SpokenCommand.Play -> playSpoken(command)
+        is SpokenCommand.Play -> playSpoken(command, onNothingFound)
     }
 }

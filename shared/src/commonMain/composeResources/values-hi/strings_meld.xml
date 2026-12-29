@@ -179,4 +179,9 @@
     <string name="meld_good_evening">शुभ संध्या</string>
     <string name="meld_car_mode_heard">सुना: “%1$s”</string>
     <string name="meld_car_mode_not_understood">समझ नहीं आया। फिर से “Oye Orion” और अपना अनुरोध बोलें।</string>
+    <string name="meld_car_mode_say_playing">Orion Music पर %1$s चलाया जा रहा है</string>
+    <string name="meld_car_mode_say_favorites">आपके पसंदीदा गाने चलाए जा रहे हैं</string>
+    <string name="meld_car_mode_say_choosing">मैं गाने चुन रहा हूँ</string>
+    <string name="meld_car_mode_say_not_found">वह गाना नहीं मिला</string>
+    <string name="meld_car_mode_say_not_understood">समझ नहीं आया</string>
 </resources>

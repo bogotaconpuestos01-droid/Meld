@@ -57,12 +57,19 @@ private val DESCRIPTION =
 
 private val UNFINISHED =
     Regex(
-        "((quiero|quisiera|oir|escuchar|(re)?produce(me)?|pon(me)?|toca(me)?|coloca(me)?|" +
+        "((quiero|quisiera|oir|escuchar|(re)?produce(me)?|pon(me|er|ga)?|toca(me)?|coloca(me)?|" +
             "la|el|los|las|un|una|mi|a|de|del|con|para|y|por|que|cancion|musica|lista|album|algo) ?)+|.* (de|del|con|para|y|la|el)",
     )
 
 /** Whether [text] breaks off where a name is still to come. */
 internal fun isUnfinished(text: String): Boolean = UNFINISHED.matches(text.normalizeForSearch().trim())
+
+/** What [this] asks for as it was said in [text], with the accents that the search leaves out and a voice needs. */
+internal fun SpokenCommand.Play.nameIn(text: String): String {
+    val words = text.trim().split(SPACES)
+    val size = request.query.split(' ').size
+    return words.windowed(size).lastOrNull { it.joinToString(" ").normalizeForSearch() == request.query }?.joinToString(" ") ?: request.query
+}
 
 /** Reads [text] as Spanish or English; a sentence with no known word in it is the name of what to play. */
 internal fun spokenCommand(text: String): SpokenCommand? {

@@ -185,4 +185,9 @@
     <string name="meld_good_evening">Buonasera</string>
     <string name="meld_car_mode_heard">Ho capito: «%1$s»</string>
     <string name="meld_car_mode_not_understood">Non ho capito. Di’ di nuovo «Oye Orion» e la richiesta.</string>
+    <string name="meld_car_mode_say_playing">Riproduco %1$s su Orion Music</string>
+    <string name="meld_car_mode_say_favorites">Riproduco i tuoi brani preferiti</string>
+    <string name="meld_car_mode_say_choosing">Scelgo i brani per te</string>
+    <string name="meld_car_mode_say_not_found">Non ho trovato quel brano</string>
+    <string name="meld_car_mode_say_not_understood">Non ho capito</string>
 </resources>

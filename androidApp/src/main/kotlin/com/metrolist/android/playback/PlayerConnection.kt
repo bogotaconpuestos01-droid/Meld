@@ -245,7 +245,10 @@ class PlayerConnection(
 
     private val voiceAssistant = VoiceAssistant(context, scope, this)
 
-    internal fun playSpoken(command: SpokenCommand.Play) = voiceAssistant.play(command)
+    internal fun playSpoken(
+        command: SpokenCommand.Play,
+        onNothingFound: () -> Unit,
+    ) = voiceAssistant.play(command, onNothingFound)
 
     private var musicService: MusicService? = null
     val playbackCommandGeneration: Long get() = musicService?.playbackCommandGeneration ?: 0L
