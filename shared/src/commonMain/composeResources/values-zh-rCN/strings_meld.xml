@@ -163,5 +163,5 @@
     <string name="meld_voice_assistant">语音请求使用 AI</string>
     <string name="meld_voice_assistant_description">将您对麦克风说的内容发送给 AI 来挑选歌曲。使用为歌词翻译设置的提供商，或无需密钥的免费提供商。</string>
     <string name="meld_voice_assistant_choosing">正在挑选歌曲…</string>
-    <string name="meld_voice_assistant_failed">AI 正忙，将播放类似的音乐。</string>
+    <string name="meld_voice_assistant_failed">AI 没有响应，改用普通搜索。</string>
 </resources>

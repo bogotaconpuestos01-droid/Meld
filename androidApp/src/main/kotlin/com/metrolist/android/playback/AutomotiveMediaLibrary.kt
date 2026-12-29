@@ -1608,18 +1608,6 @@ internal class AutomotiveMediaLibrary(
             }
         }
 
-    /** The songs of the first YouTube Music playlist found for [description], whatever its exact name. */
-    suspend fun playlistSongsFor(description: String): List<SongItem> {
-        for (filter in listOf(SearchFilter.FEATURED_PLAYLIST, SearchFilter.COMMUNITY_PLAYLIST)) {
-            val playlists = repository.searchFiltered(description, filter).items.filterIsInstance<PlaylistItem>()
-            for (playlist in playlists.take(3)) {
-                val songs = remoteVoicePlaylist(playlist.id).songs
-                if (songs.isNotEmpty()) return songs
-            }
-        }
-        return emptyList()
-    }
-
     private suspend fun remoteVoicePlaylist(id: String): AutomotiveVoiceQueue {
         if (!isNetworkConnected()) return AutomotiveVoiceQueue(playlistSongs(id, null).let(::filterSongs))
         val page = repository.getPlaylistPages(id, applyContentFilters = false).first { filterSongs(it.songs).isNotEmpty() || !it.hasMore }

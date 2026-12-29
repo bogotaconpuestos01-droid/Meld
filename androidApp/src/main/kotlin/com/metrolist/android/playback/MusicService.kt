@@ -3812,11 +3812,6 @@ class MusicService :
         return withContext(Dispatchers.IO) { request.bestMatch(automotiveLibrary.searchSongs(request.searchQuery, artist = artist)) }
     }
 
-    internal suspend fun findByWords(words: String): List<SongItem> = withContext(Dispatchers.IO) { automotiveLibrary.searchSongs(words) }
-
-    internal suspend fun findPlaylistSongs(description: String): List<SongItem> =
-        withContext(Dispatchers.IO) { automotiveLibrary.playlistSongsFor(description) }
-
     internal fun playFromSearch(
         request: VoiceSearchRequest,
         onNothingFound: () -> Unit = {},

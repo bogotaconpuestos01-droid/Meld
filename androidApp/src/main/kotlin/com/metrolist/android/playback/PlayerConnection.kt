@@ -238,10 +238,6 @@ class PlayerConnection(
         artist: String,
     ): SongItem? = musicService?.findSong(title, artist)
 
-    internal suspend fun findByWords(words: String): List<SongItem> = musicService?.findByWords(words).orEmpty()
-
-    internal suspend fun findPlaylistSongs(description: String): List<SongItem> = musicService?.findPlaylistSongs(description).orEmpty()
-
     private val voiceAssistant = VoiceAssistant(context, scope, this)
 
     internal fun playSpoken(command: SpokenCommand.Play) = voiceAssistant.play(command)

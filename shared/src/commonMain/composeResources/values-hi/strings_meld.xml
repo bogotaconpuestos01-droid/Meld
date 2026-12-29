@@ -169,5 +169,5 @@
     <string name="meld_voice_assistant">बोलकर किए अनुरोधों के लिए AI</string>
     <string name="meld_voice_assistant_description">माइक्रोफ़ोन पर आपका अनुरोध AI को भेजता है, जो गाने चुनता है। बोल के अनुवाद के लिए सेट प्रदाता या बिना कुंजी वाला मुफ़्त प्रदाता इस्तेमाल होता है।</string>
     <string name="meld_voice_assistant_choosing">गाने चुने जा रहे हैं…</string>
-    <string name="meld_voice_assistant_failed">AI व्यस्त है। मिलता-जुलता संगीत चलाया जा रहा है।</string>
+    <string name="meld_voice_assistant_failed">AI ने जवाब नहीं दिया। सामान्य खोज की जा रही है।</string>
 </resources>
