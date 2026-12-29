@@ -186,13 +186,4 @@
     <string name="meld_car_mode_say_not_understood">समझ नहीं आया</string>
     <string name="meld_giant_voice">कार मोड में दानव की आवाज़</string>
     <string name="meld_giant_voice_description">कार मोड चिड़चिड़े दानव की तरह भारी आवाज़ में जवाब देता है। सामान्य आवाज़ के लिए बंद करें।</string>
-    <string name="meld_giant_play">ग्रर्रा! दानव अब %1$s चलाना! आवाज़ सबसे तेज़!</string>
-    <string name="meld_giant_list">यह प्लेलिस्ट सबसे ताकतवर! यह ताल कोई नहीं रोकना!</string>
-    <string name="meld_giant_heavy">इस गाने में बहुत ताकत! दानव दोहराने का बटन तोड़ना!</string>
-    <string name="meld_giant_party">दानव बात नहीं करना… दानव तेज़ संगीत सुनना!</string>
-    <string name="meld_giant_recommend">यह सुनो, इंसान! पसंद नहीं तो दानव को गुस्सा मत दिलाना!</string>
-    <string name="meld_giant_next">नहीं! कमज़ोर गाना! दानव अभी बदलना!</string>
-    <string name="meld_giant_pause">बस, बहुत शोर! दानव को शांति चाहिए!</string>
-    <string name="meld_giant_not_found">दानव खोजना! दानव को नहीं मिलना!</string>
-    <string name="meld_giant_not_understood">दानव ठीक से नहीं सुनना! फिर बोलो, इंसान!</string>
 </resources>

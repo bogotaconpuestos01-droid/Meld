@@ -9,6 +9,7 @@ import com.metrolist.shared.generated.resources.meld_voice_assistant_choosing
 import com.metrolist.shared.generated.resources.meld_voice_assistant_failed
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -218,6 +219,17 @@ internal fun PlayerConnection.carryOut(
         SpokenCommand.Resume -> resumePlayback()
         SpokenCommand.Next -> skipToNextTrack()
         SpokenCommand.Previous -> skipToPreviousTrack()
+        SpokenCommand.Dislike -> dislikeCurrentSong()
         is SpokenCommand.Play -> playSpoken(command, onNothingFound)
     }
+}
+
+private fun PlayerConnection.dislikeCurrentSong() {
+    val song = currentSong.value
+    // Marking a song skips it; one that is marked already, or cannot be, is only skipped.
+    if (song != null && !SongLikeState.isDisliked(song.id)) {
+        toggleDislike(song)
+        if (SongLikeState.isDisliked(song.id)) return
+    }
+    skipToNextTrack()
 }

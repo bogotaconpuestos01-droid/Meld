@@ -2,29 +2,63 @@ package com.meld.voice
 
 import android.content.Context
 import android.media.AudioAttributes
+import android.media.AudioManager
+import android.media.MediaPlayer
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
+import androidx.annotation.RawRes
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.withTimeoutOrNull
 import timber.log.Timber
 import java.util.Locale
 
-/** Says short answers with the phone's own voice. Without one, it says nothing. Use it on the main thread. */
+/** Says short answers: recordings, or text with the phone's own voice if it has one. Use it on the main thread. */
 internal class SpokenReply(
-    context: Context,
+    private val context: Context,
 ) : AutoCloseable {
     private val ready = CompletableDeferred<Boolean>()
     private var ending: CompletableDeferred<Unit>? = null
     private val engine: TextToSpeech = TextToSpeech(context.applicationContext) { ready.complete(it == TextToSpeech.SUCCESS) }
     private var prepared = false
 
-    /** Returns when [text] has been said; false when the phone could not say it. */
-    suspend fun say(text: String): Boolean {
+    private val attributes =
+        AudioAttributes
+            .Builder()
+            .setUsage(AudioAttributes.USAGE_MEDIA)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+            .build()
+
+    /** Returns when [answer] has been said; false when the phone could not say it. */
+    suspend fun say(answer: CarModeAnswer): Boolean =
+        when (answer) {
+            is CarModeAnswer.Clip -> play(answer.id)
+            is CarModeAnswer.Text -> read(answer.text)
+        }
+
+    private suspend fun play(
+        @RawRes id: Int,
+    ): Boolean {
+        val player =
+            MediaPlayer.create(context, id, attributes, context.getSystemService(AudioManager::class.java).generateAudioSessionId())
+                ?: return false
+        try {
+            val done = CompletableDeferred<Unit>()
+            player.setOnCompletionListener { done.complete(Unit) }
+            player.setOnErrorListener { _, what, extra ->
+                Timber.w("The recording failed: %d %d", what, extra)
+                done.complete(Unit)
+            }
+            player.start()
+            withTimeoutOrNull(SPEECH_TIMEOUT_MS) { done.await() }
+            return true
+        } finally {
+            player.release()
+        }
+    }
+
+    private suspend fun read(text: String): Boolean {
         if (withTimeoutOrNull(START_TIMEOUT_MS) { ready.await() } != true) return false
         prepare()
-        val giant = CarModeAnswers.giant
-        engine.setPitch(if (giant) GIANT_PITCH else 1f)
-        engine.setSpeechRate(if (giant) GIANT_RATE else 1f)
         val done = CompletableDeferred<Unit>()
         ending = done
         if (engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, UTTERANCE) != TextToSpeech.SUCCESS) return false
@@ -37,13 +71,7 @@ internal class SpokenReply(
         prepared = true
         val language = Locale.getDefault()
         if (engine.isLanguageAvailable(language) >= TextToSpeech.LANG_AVAILABLE) engine.setLanguage(language)
-        engine.setAudioAttributes(
-            AudioAttributes
-                .Builder()
-                .setUsage(AudioAttributes.USAGE_MEDIA)
-                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-                .build(),
-        )
+        engine.setAudioAttributes(attributes)
         engine.setOnUtteranceProgressListener(
             object : UtteranceProgressListener() {
                 override fun onStart(utteranceId: String?) = Unit
@@ -74,7 +102,5 @@ internal class SpokenReply(
         const val UTTERANCE = "car-mode"
         const val START_TIMEOUT_MS = 1_500L
         const val SPEECH_TIMEOUT_MS = 10_000L
-        const val GIANT_PITCH = 0.5f
-        const val GIANT_RATE = 0.95f
     }
 }

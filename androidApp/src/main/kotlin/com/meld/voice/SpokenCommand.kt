@@ -14,6 +14,9 @@ internal sealed interface SpokenCommand {
 
     data object Previous : SpokenCommand
 
+    /** The current song is not to the user's liking: it is marked so and left. */
+    data object Dislike : SpokenCommand
+
     /** [description] is the whole sentence; [isDescription] says it tells what the music is like, not its name. */
     data class Play(
         val request: VoiceSearchRequest,
@@ -31,6 +34,7 @@ private val PAUSE = Regex("pausa|pausar|pausala|para|parar|detente|deten|(pausa|
 private val RESUME = Regex("sigue|continua|continuar|reanuda|reanudar|reproduce|reproducir|(dale|ponle) play|play|resume")
 private val NEXT = Regex("(la )?siguiente( cancion)?|(cambia|pasa) (la|de) cancion|cambiala|pasala|(pon )?otra( cancion)?|(pon )?la siguiente|next( song)?")
 private val PREVIOUS = Regex("(la )?(cancion )?anterior|(pon )?la anterior|devuelvela|previous( song)?")
+private val DISLIKE = Regex("((esta |esa )?(cancion )?no me (gusta|gusto)( nada)?( (esta|esa))?( cancion)?|quita (esta|esa)( cancion)?|(i )?(don t|do not) like (this|it)( song)?)")
 
 private val PLAY_VERB =
     Regex(
@@ -87,6 +91,7 @@ internal fun spokenCommand(text: String): SpokenCommand? {
         RESUME.matches(said) -> return SpokenCommand.Resume
         NEXT.matches(said) -> return SpokenCommand.Next
         PREVIOUS.matches(said) -> return SpokenCommand.Previous
+        DISLIKE.matches(said) -> return SpokenCommand.Dislike
     }
     val wanted = said.replace(PLAY_VERB, "").trim()
     if (wanted.isBlank()) return SpokenCommand.Resume
