@@ -180,4 +180,7 @@
     <string name="meld_car_mode_listening">Di «Oye Orion» y pide la música después del tono.</string>
     <string name="meld_car_mode_downloading">Descargando el reconocedor de voz (40 MB). Solo pasa una vez.</string>
     <string name="meld_car_mode_failed">No se pudo activar el modo carro. Revisa la conexión e intenta otra vez.</string>
+    <string name="meld_good_morning">Buenos días</string>
+    <string name="meld_good_afternoon">Buenas tardes</string>
+    <string name="meld_good_evening">Buenas noches</string>
 </resources>

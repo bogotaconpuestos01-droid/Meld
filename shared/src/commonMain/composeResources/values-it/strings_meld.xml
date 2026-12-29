@@ -180,4 +180,7 @@
     <string name="meld_car_mode_listening">Di’ «Oye Orion» e chiedi la musica dopo il segnale.</string>
     <string name="meld_car_mode_downloading">Download del riconoscimento vocale (40 MB). Avviene una sola volta.</string>
     <string name="meld_car_mode_failed">Impossibile avviare la modalità auto. Controlla la connessione e riprova.</string>
+    <string name="meld_good_morning">Buongiorno</string>
+    <string name="meld_good_afternoon">Buon pomeriggio</string>
+    <string name="meld_good_evening">Buonasera</string>
 </resources>

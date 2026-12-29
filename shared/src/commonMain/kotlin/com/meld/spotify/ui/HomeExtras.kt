@@ -1,5 +1,8 @@
 package com.meld.spotify.ui
 
+import com.metrolist.shared.generated.resources.meld_good_afternoon
+import com.metrolist.shared.generated.resources.meld_good_evening
+import com.metrolist.shared.generated.resources.meld_good_morning
 import com.metrolist.shared.generated.resources.meld_home_finish_albums
 import com.metrolist.shared.generated.resources.meld_home_mixes
 import com.metrolist.shared.generated.resources.meld_home_new_from_listened
@@ -53,8 +56,12 @@ import com.metrolist.shared.ui.navigation.SpotifyFolderScreen
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.navigation.SpotifySettingsScreen
 import com.metrolist.shared.ui.screens.HomeShelf
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.mp.KoinPlatform
+import kotlin.time.Clock
 
 /**
  * Meld's part of the app's home screen: the Spotify feed as rows of cards, or the one row that
@@ -213,7 +220,15 @@ internal fun SpotifyHomeShelf.shownTitle(): String =
         SpotifyHomeShelf.NEW_FROM_LISTENED -> stringResource(Res.string.meld_home_new_from_listened)
         SpotifyHomeShelf.MIXES -> stringResource(Res.string.meld_home_mixes)
         SpotifyHomeShelf.FINISH_ALBUMS -> stringResource(Res.string.meld_home_finish_albums)
+        SpotifyHomeShelf.FOR_NOW -> stringResource(greeting(Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).hour))
         else -> stringResource(Res.string.import_provider_spotify)
+    }
+
+private fun greeting(hour: Int): StringResource =
+    when (hour) {
+        in 5..11 -> Res.string.meld_good_morning
+        in 12..18 -> Res.string.meld_good_afternoon
+        else -> Res.string.meld_good_evening
     }
 
 /** Centres a home row the way the app's own shelves are, with their side margin when [inset]. */

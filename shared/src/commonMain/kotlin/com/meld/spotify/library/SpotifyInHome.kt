@@ -70,6 +70,9 @@ data class SpotifyHomeShelf(
 
         /** Albums the user plays a few songs of, see [SpotifyFromListening]. */
         const val FINISH_ALBUMS = "finish-albums"
+
+        /** The first block, made of the rows above instead of Spotify's shortcuts, see [forNow]. */
+        const val FOR_NOW = "for-now"
     }
 }
 
@@ -252,8 +255,33 @@ class SpotifyInHome(
                     shelf.copy(entries = shelf.entries.filterNot { it.key in released }).takeIf { it.entries.size > 1 }
                 }
             // Right under the first row, where the old app had the new releases: at the end nobody finds them.
-            shelves.take(1) + listOfNotNull(SpotifyHomeShelf(SpotifyHomeShelf.NEW_RELEASES, null, albums).takeIf { albums.isNotEmpty() }) + own + shelves.drop(1)
+            // Spotify's shortcuts follow what is played on Spotify: with enough played here, this block takes their place.
+            val first = forNow(own)?.let(::listOf) ?: shelves.take(1)
+            first + listOfNotNull(SpotifyHomeShelf(SpotifyHomeShelf.NEW_RELEASES, null, albums).takeIf { albums.isNotEmpty() }) + own + shelves.drop(1)
         }
+}
+
+private const val FOR_NOW_CARDS = 8
+
+/** With fewer than this the block would look empty, and Spotify's shortcuts stay. */
+private const val MIN_FOR_NOW_CARDS = 6
+
+/**
+ * The home screen's first block from the rows made of the user's listening: a card of each in turn, so that it
+ * holds mixes, albums and artists alike. Null when they are too few.
+ */
+internal fun forNow(own: List<SpotifyHomeShelf>): SpotifyHomeShelf? {
+    val rows =
+        listOf(SpotifyHomeShelf.MIXES, SpotifyHomeShelf.FINISH_ALBUMS, SpotifyHomeShelf.NEW_FROM_LISTENED, SpotifyHomeShelf.LIKE_LISTENED)
+            .mapNotNull { key -> own.firstOrNull { it.key == key }?.entries }
+            // The mix of likes comes from Spotify, not from what is played here.
+            .map { entries -> entries.filterNot { it.kind == SpotifyLibraryEntryKind.MIX && it.id == LIKES_MIX } }
+    val cards =
+        (0 until FOR_NOW_CARDS)
+            .flatMap { index -> rows.mapNotNull { it.getOrNull(index) } }
+            .distinctBy { it.key }
+            .take(FOR_NOW_CARDS)
+    return cards.takeIf { it.size >= MIN_FOR_NOW_CARDS }?.let { SpotifyHomeShelf(SpotifyHomeShelf.FOR_NOW, null, it, compact = true) }
 }
 
 /**

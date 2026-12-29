@@ -98,7 +98,7 @@ private const val MIN_ALBUM_CARDS = 2
 /** An artist's page has the newest albums only: this many older ones are looked for by name each time the rows are made. */
 private const val ALBUM_LOOKUPS = 4
 
-private const val LIKES_MIX = "likes"
+internal const val LIKES_MIX = "likes"
 private const val ARTIST_MIX = "artist-"
 
 /** What Spotify said of an artist is kept this long: its related artists and releases change slowly. */

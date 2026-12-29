@@ -174,4 +174,7 @@
     <string name="meld_car_mode_listening">“Oye Orion” कहें और बीप के बाद संगीत माँगें।</string>
     <string name="meld_car_mode_downloading">आवाज़ पहचानने वाला मॉडल डाउनलोड हो रहा है (40 MB)। ऐसा सिर्फ़ एक बार होगा।</string>
     <string name="meld_car_mode_failed">कार मोड शुरू नहीं हो सका। कनेक्शन जाँचें और फिर कोशिश करें।</string>
+    <string name="meld_good_morning">सुप्रभात</string>
+    <string name="meld_good_afternoon">नमस्कार</string>
+    <string name="meld_good_evening">शुभ संध्या</string>
 </resources>
