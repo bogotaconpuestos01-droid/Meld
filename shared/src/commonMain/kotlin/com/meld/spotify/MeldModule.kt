@@ -2,6 +2,7 @@ package com.meld.spotify
 
 import org.jetbrains.compose.resources.getString
 import kotlinx.serialization.json.Json
+import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.generated.resources.meld_mix_unplayed_likes
 import com.metrolist.shared.generated.resources.meld_mix_of_artist
 import com.metrolist.shared.generated.resources.Res
@@ -116,6 +117,7 @@ fun meldModule(
         single {
             val settings = Settings.shared
             SpotifySessionOwner(
+                language = { GlobalYouTube.contentLocale.hl.ifBlank { null } },
                 http = createHttpClient(),
                 scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
                 loadSession = { settings.spotifySession },

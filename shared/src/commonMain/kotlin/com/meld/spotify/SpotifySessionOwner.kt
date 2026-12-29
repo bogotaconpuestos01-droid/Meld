@@ -33,6 +33,7 @@ class SpotifySessionOwner(
     saveHashes: (String) -> Unit = {},
     private val onLogout: () -> Unit = {},
     private val logger: (String) -> Unit = {},
+    language: () -> String? = { null },
 ) : SpotifyConnection {
     @Serializable
     private data class Account(
@@ -46,7 +47,7 @@ class SpotifySessionOwner(
     private val mutableState = MutableStateFlow(stored())
 
     /** Use [call] instead when the caller cannot handle an expired session itself. */
-    val api = SpotifyApi(http, loadSession, saveSession, loadHashes, saveHashes, logger = logger)
+    val api = SpotifyApi(http, loadSession, saveSession, loadHashes, saveHashes, logger = logger, language = language)
 
     override val state: StateFlow<SpotifyConnectionState> = mutableState.asStateFlow()
 

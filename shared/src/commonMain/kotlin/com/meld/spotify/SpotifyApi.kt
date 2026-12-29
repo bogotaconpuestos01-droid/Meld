@@ -50,6 +50,8 @@ class SpotifyApi(
     hashesUrl: String? = SpotifyHashRegistry.DEFAULT_URL,
     private val clock: () -> Long = { Clock.System.now().toEpochMilliseconds() },
     private val logger: (String) -> Unit = {},
+    /** The language Spotify writes its row titles in; without one it answers in English. */
+    private val language: () -> String? = { null },
 ) : AutoCloseable {
     private class Tokens(
         val access: String,
@@ -657,6 +659,7 @@ class SpotifyApi(
         header(HttpHeaders.Origin, "https://open.spotify.com")
         header(HttpHeaders.Referrer, "https://open.spotify.com/")
         header("app-platform", "WebPlayer")
+        language()?.let { header(HttpHeaders.AcceptLanguage, it) }
         header(HttpHeaders.Authorization, "Bearer ${tokens.access}")
     }
 
