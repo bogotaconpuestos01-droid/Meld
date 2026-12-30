@@ -322,6 +322,9 @@ class MusicService :
     KoinComponent {
     companion object {
         private const val NETWORK_STALL_MS = 7_000L
+        private const val HELD_BACK_SONG_MS = 2 * 60_000L
+        private const val RECENT_SAVED_SONGS = 30
+        private const val END_OF_QUEUE_SKIP_TIMEOUT_MS = 8_000L
         private const val SPOTIFY_VOICE_TIMEOUT_MS = 8_000L
         private const val SPOTIFY_VOICE_LISTS_KEEP_MS = 10 * 60_000L
         private val playbackPersistenceWriter =
@@ -2843,9 +2846,20 @@ class MusicService :
         }
     }
 
+    /** The song a saved one was put in front of because it did not load, and when that was. */
+    private class HeldBackSong(
+        val entryKey: Long,
+        val sinceMs: Long,
+    )
+
+    private var heldBackSong: HeldBackSong? = null
+    private val recentSavedSongIds = ArrayDeque<String>()
+    private var endOfQueueSkipJob: Job? = null
+
     /**
      * Puts one random saved song into the queue at [insertAt] and plays it, for when the network cannot deliver
-     * the queue. One at a time, so the queue goes on where it was as soon as the network is back.
+     * the queue. One at a time, so the queue goes on where it was as soon as the network is back. The song that did
+     * not load gets a second try after it; when that fails too, the saved song goes behind it and it is left there.
      */
     private suspend fun playSavedSong(
         insertAt: Int,
@@ -2857,6 +2871,8 @@ class MusicService :
         if (!canPlay()) return false
         val currentId = player.currentSong.value?.id
         val queuedIds = player.songQueue.value.mapTo(mutableSetOf()) { it.id }
+        // Oldest first, so that when all have been heard the one from longest ago comes back.
+        val recentSavedIds = recentSavedSongIds.toList()
         val song =
             withContext(Dispatchers.IO) {
                 val saved =
@@ -2866,20 +2882,76 @@ class MusicService :
                         .first()
                         .filter { it.songId != currentId }
                         .shuffled()
-                val (queued, fresh) = saved.partition { it.songId in queuedIds }
-                (fresh + queued).firstNotNullOfOrNull { entry ->
+                        .sortedBy { recentSavedIds.indexOf(it.songId) }
+                val (queued, fresh) = saved.partition { it.songId in queuedIds && it.songId !in recentSavedIds }
+                val (played, unplayed) = fresh.partition { it.songId in recentSavedIds }
+                (unplayed + queued + played).firstNotNullOfOrNull { entry ->
                     entry
                         .toSongItem(database.dao().getSongById(entry.songId))
                         .takeIf { !BlockedContent.isBlocked(it) && audioCacheManager.isCached(it.id, readSpanProbe = true) }
                 }
             } ?: return false
         if (!canPlay()) return false
-        player.insertQueueItems(insertAt, listOf(song))
+        val waiting =
+            player.queueState.value.let { state ->
+                state.entries.getOrNull(insertAt)?.takeIf { insertAt == state.currentIndex }
+            }
+        val failedAgain = waiting != null && heldBackSong?.entryKey == waiting.key
+        val target = if (failedAgain) insertAt + 1 else insertAt
+        player.insertQueueItems(target, listOf(song))
         val songs = player.songQueue.value
-        val index = insertAt.takeIf { songs.getOrNull(it)?.id == song.id } ?: songs.indexOfLast { it.id == song.id }
+        val index = target.takeIf { songs.getOrNull(it)?.id == song.id } ?: songs.indexOfLast { it.id == song.id }
         if (index < 0) return false
-        PlaybackEventLog.info(PlaybackEventKind.QUEUE, "Playing a saved song without a usable network.", videoId = song.id)
+        heldBackSong = waiting?.takeIf { !failedAgain }?.let { HeldBackSong(it.key, SystemClock.elapsedRealtime()) }
+        recentSavedSongIds.remove(song.id)
+        recentSavedSongIds.addLast(song.id)
+        if (recentSavedSongIds.size > RECENT_SAVED_SONGS) recentSavedSongIds.removeFirst()
+        PlaybackEventLog.info(
+            PlaybackEventKind.QUEUE,
+            "Playing a saved song without a usable network.",
+            videoId = song.id,
+            details =
+                mapOf(
+                    "connected" to PlaybackNetworkStateStore.current.connected.toString(),
+                    "songNotLoaded" to waiting?.song?.id.orEmpty(),
+                    "failedAgain" to failedAgain.toString(),
+                    "queueIndex" to "$index/${songs.lastIndex}",
+                ),
+        )
         player.skipToQueueItem(index)
+        return true
+    }
+
+    /**
+     * Handles the user's "next" where going to the next item would leave them in the same place: in front of a song
+     * that has just failed to load, or at the end of the queue. Returns whether it did.
+     */
+    private fun skipPastDeadEnd(resumePlayback: Boolean): Boolean {
+        if (!resumePlayback || AndroidListenTogetherManager.isGuestPlaybackLocked || AndroidDeviceConnect.manager.remote.isActive) return false
+        val state = player.queueState.value
+        val next = state.entries.getOrNull(state.currentIndex + 1)
+        val held = heldBackSong
+        if (held != null && next != null && next.key == held.entryKey && SystemClock.elapsedRealtime() - held.sinceMs < HELD_BACK_SONG_MS) {
+            heldBackSong = null
+            PlaybackEventLog.info(PlaybackEventKind.QUEUE, "Skipping a song that did not load.", videoId = next.song.id)
+            if (state.currentIndex + 2 <= state.entries.lastIndex) {
+                player.skipToQueueItem(state.currentIndex + 2, resumePlayback = true)
+                return true
+            }
+            return continueAfterEnd { playSavedSong(player.songQueue.value.size, it) }
+        }
+        if (next != null || state.currentIndex < 0 || repeatMode.value != Player.REPEAT_MODE_OFF) return false
+        PlaybackEventLog.info(PlaybackEventKind.QUEUE, "Skipping at the end of the queue.")
+        return continueAfterEnd { isCurrent ->
+            withTimeoutOrNull(END_OF_QUEUE_SKIP_TIMEOUT_MS) { advanceQueueAfterCurrent() }
+            if (Settings.shared.autoLoadMore && isCurrent()) playSavedSong(player.songQueue.value.size, isCurrent)
+        }
+    }
+
+    private fun continueAfterEnd(advance: suspend (isCurrent: () -> Boolean) -> Unit): Boolean {
+        if (endOfQueueSkipJob?.isActive == true) return true
+        val instance = player.currentPlaybackInstanceId
+        endOfQueueSkipJob = serviceScope.launch { advance { player.currentPlaybackInstanceId == instance } }
         return true
     }
 
@@ -3650,7 +3722,8 @@ class MusicService :
         return selectedTrackId
     }
 
-    fun extendPlaylistBeforeSkip(resumePlayback: Boolean? = null): Boolean = queueCoordinator.extendPlaylistBeforeSkip(resumePlayback)
+    fun extendPlaylistBeforeSkip(resumePlayback: Boolean? = null): Boolean =
+        queueCoordinator.extendPlaylistBeforeSkip(resumePlayback) || skipPastDeadEnd(resumePlayback ?: player.wantsPlayback)
 
     fun playMix(
         seed: SongItem,
