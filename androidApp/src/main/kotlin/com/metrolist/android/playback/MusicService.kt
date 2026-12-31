@@ -64,6 +64,7 @@ import com.metrolist.android.MainActivity
 import com.meld.android.local.localFileResource
 import com.meld.spotify.library.SpotifyAutoFolder
 import com.meld.spotify.library.SpotifyInAuto
+import com.meld.voice.StationVoice
 import com.metrolist.android.R
 import com.metrolist.android.cast.AndroidMdnsCastDiscovery
 import com.metrolist.android.constants.MediaSessionConstants
@@ -851,6 +852,9 @@ class MusicService :
         observePlaybackEvents()
         observeCastState()
         listeningHistory.start()
+        StationVoice(this, player) {
+            castManager.state.value.isConnected || AndroidDeviceConnect.manager.remote.isFollowing
+        }.start(serviceScope)
 
         playbackRestoreJob =
             serviceScope.launch {

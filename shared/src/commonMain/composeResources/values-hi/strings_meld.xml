@@ -186,4 +186,10 @@
     <string name="meld_car_mode_say_not_understood">समझ नहीं आया</string>
     <string name="meld_giant_voice">कार मोड में दानव की आवाज़</string>
     <string name="meld_giant_voice_description">कार मोड चिड़चिड़े दानव की तरह भारी आवाज़ में जवाब देता है। सामान्य आवाज़ के लिए बंद करें।</string>
+    <string name="meld_station_voice">रेडियो जैसी घोषणा</string>
+    <string name="meld_station_voice_description">रेडियो की तरह गाने की शुरुआत में एक आवाज़ “Orion Music” कहती है।</string>
+    <plurals name="meld_station_voice_every">
+        <item quantity="one">हर %1$d गाने पर</item>
+        <item quantity="other">हर %1$d गानों पर</item>
+    </plurals>
 </resources>

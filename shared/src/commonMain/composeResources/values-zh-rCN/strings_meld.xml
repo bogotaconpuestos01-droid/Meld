@@ -180,4 +180,9 @@
     <string name="meld_car_mode_say_not_understood">没有听清</string>
     <string name="meld_giant_voice">车载模式巨人语音</string>
     <string name="meld_giant_voice_description">车载模式会像暴躁的巨人一样用低沉的声音回答。关闭后使用普通语音。</string>
+    <string name="meld_station_voice">电台报台语音</string>
+    <string name="meld_station_voice_description">像电台一样，在歌曲开头说出“Orion Music”。</string>
+    <plurals name="meld_station_voice_every">
+        <item quantity="other">每 %1$d 首歌曲</item>
+    </plurals>
 </resources>

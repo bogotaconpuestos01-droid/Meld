@@ -215,4 +215,10 @@
     <string name="meld_car_mode_say_not_understood">I did not catch that</string>
     <string name="meld_giant_voice">Giant voice in car mode</string>
     <string name="meld_giant_voice_description">Car mode answers as a grumpy giant, in a deep voice. Turn it off for the normal voice.</string>
+    <string name="meld_station_voice">Station announcements</string>
+    <string name="meld_station_voice_description">A voice says “Orion Music” over the start of a song, as on the radio.</string>
+    <plurals name="meld_station_voice_every">
+        <item quantity="one">Every %1$d song</item>
+        <item quantity="other">Every %1$d songs</item>
+    </plurals>
 </resources>

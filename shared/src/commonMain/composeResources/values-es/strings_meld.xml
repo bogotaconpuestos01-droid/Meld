@@ -192,4 +192,11 @@
     <string name="meld_car_mode_say_not_understood">No te entendí</string>
     <string name="meld_giant_voice">Voz de gigante en el modo carro</string>
     <string name="meld_giant_voice_description">El modo carro responde como un gigante gruñón, con voz grave. Apágalo para usar la voz normal.</string>
+    <string name="meld_station_voice">Cuñas de emisora</string>
+    <string name="meld_station_voice_description">Una voz dice «Orion Music» al empezar una canción, como en la radio.</string>
+    <plurals name="meld_station_voice_every">
+        <item quantity="one">Cada %1$d canción</item>
+        <item quantity="many">Cada %1$d canciones</item>
+        <item quantity="other">Cada %1$d canciones</item>
+    </plurals>
 </resources>

@@ -76,6 +76,7 @@ internal fun List<SettingsGroupRegistration>.prioritized(page: SettingsPageId): 
                         "voiceSearch",
                         "voiceAssistant",
                         "carModeGiantVoice",
+                        "stationVoice",
                     )
                 }
 

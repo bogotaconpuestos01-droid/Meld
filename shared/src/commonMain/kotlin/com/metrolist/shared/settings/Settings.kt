@@ -565,6 +565,9 @@ class Settings(
     var voiceAssistantEnabled by preference(true)
     var carModeGiantVoice by preference(true)
 
+    /** Songs between two station announcements; 0 for none. */
+    var stationVoiceEvery by preference(2)
+
     var playerCanvasEnabled by preference(false)
 
     var hasCanvasToggle = false

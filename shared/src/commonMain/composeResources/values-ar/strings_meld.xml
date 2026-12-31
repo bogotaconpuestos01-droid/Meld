@@ -210,4 +210,14 @@
     <string name="meld_car_mode_say_not_understood">لم أفهم</string>
     <string name="meld_giant_voice">صوت العملاق في وضع السيارة</string>
     <string name="meld_giant_voice_description">يرد وضع السيارة كعملاق غاضب بصوت عميق. أوقفه لاستخدام الصوت العادي.</string>
+    <string name="meld_station_voice">إعلانات المحطة</string>
+    <string name="meld_station_voice_description">صوت يقول «Orion Music» في بداية الأغنية، كما في الراديو.</string>
+    <plurals name="meld_station_voice_every">
+        <item quantity="zero">كل %1$d أغنية</item>
+        <item quantity="one">كل %1$d أغنية</item>
+        <item quantity="two">كل %1$d أغنيتين</item>
+        <item quantity="few">كل %1$d أغانٍ</item>
+        <item quantity="many">كل %1$d أغنية</item>
+        <item quantity="other">كل %1$d أغنية</item>
+    </plurals>
 </resources>

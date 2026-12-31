@@ -39,6 +39,7 @@ import com.metrolist.shared.settings.isDesktopMac
 import com.metrolist.shared.settings.normalizeDefaultOpenTab
 import com.metrolist.shared.settings.updateDefaultOpenTab
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
@@ -545,6 +546,19 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                         description = stringResource(Res.string.meld_giant_voice_description),
                         checked = settings.carModeGiantVoice,
                     ) { settings.carModeGiantVoice = it }
+                    val stationVoiceChoices =
+                        listOf(SettingsChoice("0", stringResource(Res.string.eq_disabled))) +
+                            listOf(2, 3, 5).map {
+                                SettingsChoice("$it", pluralStringResource(Res.plurals.meld_station_voice_every, it, it))
+                            }
+                    choice(
+                        id = "stationVoice",
+                        title = stringResource(Res.string.meld_station_voice),
+                        description = stringResource(Res.string.meld_station_voice_description),
+                        valueLabel = stationVoiceChoices.firstOrNull { it.id == "${settings.stationVoiceEvery}" }?.label,
+                        choices = stationVoiceChoices,
+                        selectedChoiceId = "${settings.stationVoiceEvery}",
+                    ) { settings.stationVoiceEvery = it.toInt() }
                 }
             }
         }

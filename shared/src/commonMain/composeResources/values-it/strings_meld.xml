@@ -192,4 +192,11 @@
     <string name="meld_car_mode_say_not_understood">Non ho capito</string>
     <string name="meld_giant_voice">Voce da gigante in modalità auto</string>
     <string name="meld_giant_voice_description">La modalità auto risponde come un gigante brontolone, con voce profonda. Disattiva per la voce normale.</string>
+    <string name="meld_station_voice">Annunci da radio</string>
+    <string name="meld_station_voice_description">Una voce dice «Orion Music» all’inizio di un brano, come alla radio.</string>
+    <plurals name="meld_station_voice_every">
+        <item quantity="one">Ogni %1$d brano</item>
+        <item quantity="many">Ogni %1$d brani</item>
+        <item quantity="other">Ogni %1$d brani</item>
+    </plurals>
 </resources>

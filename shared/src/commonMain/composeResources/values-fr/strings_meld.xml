@@ -192,4 +192,11 @@
     <string name="meld_car_mode_say_not_understood">Je n’ai pas compris</string>
     <string name="meld_giant_voice">Voix de géant en mode voiture</string>
     <string name="meld_giant_voice_description">Le mode voiture répond comme un géant grognon, d’une voix grave. Désactivez pour la voix normale.</string>
+    <string name="meld_station_voice">Annonces de station</string>
+    <string name="meld_station_voice_description">Une voix dit « Orion Music » au début d’un titre, comme à la radio.</string>
+    <plurals name="meld_station_voice_every">
+        <item quantity="one">Tous les %1$d titre</item>
+        <item quantity="many">Tous les %1$d titres</item>
+        <item quantity="other">Tous les %1$d titres</item>
+    </plurals>
 </resources>

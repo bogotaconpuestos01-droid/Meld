@@ -130,6 +130,8 @@ class CarModeService : Service() {
             val heard =
                 listener.listen {
                     withContext(Dispatchers.Main) {
+                        attendingState.value = true
+                        StationVoice.release()
                         // While casting this is the television's volume, not the phone's.
                         if (!player.castState.value.isConnected) {
                             val current = player.volume.value
@@ -159,6 +161,7 @@ class CarModeService : Service() {
             }
         } finally {
             volume?.let(player::setVolumeFromRemote)
+            attendingState.value = false
         }
     }
 
@@ -242,6 +245,11 @@ class CarModeService : Service() {
 
         private val runningState = MutableStateFlow(false)
         val running: StateFlow<Boolean> = runningState.asStateFlow()
+
+        private val attendingState = MutableStateFlow(false)
+
+        /** From the moment the phrase is heard until the request has been answered. */
+        val attending: StateFlow<Boolean> = attendingState.asStateFlow()
 
         fun hasPermission(context: Context): Boolean =
             ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
