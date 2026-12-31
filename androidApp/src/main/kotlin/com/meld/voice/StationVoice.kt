@@ -87,7 +87,15 @@ internal class StationVoice(
     }
 
     companion object {
-        private val RECORDINGS = listOf(R.raw.station_1, R.raw.station_2, R.raw.station_3)
+        private val RECORDINGS =
+            listOf(
+                R.raw.station_1,
+                R.raw.station_2,
+                R.raw.station_3,
+                R.raw.station_4,
+                R.raw.station_5,
+                R.raw.station_6,
+            )
         private const val START_DELAY_MS = 800L
         private const val COUNTED_SECONDS = 30
         private const val LOWERED_VOLUME = 0.2f
