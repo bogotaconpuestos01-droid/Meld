@@ -230,7 +230,10 @@ class PlayerConnection(
         onNothingFound: () -> Unit = {},
     ) {
         Settings.shared.pendingContinuePlayback = false
-        playWhenConnected(reserveExplicitPlaybackGeneration()) { musicService?.playFromSearch(request, onNothingFound) }
+        playWhenConnected(reserveExplicitPlaybackGeneration()) {
+            stopRepeatingForNewQueue()
+            musicService?.playFromSearch(request, onNothingFound)
+        }
     }
 
     internal suspend fun findSong(
@@ -927,8 +930,7 @@ class PlayerConnection(
         startVideo: Boolean = false,
     ) {
         if (url.isBlank() && song.startsRadio) {
-            // ORION MUSIC: a song started on its own goes on with similar songs instead of repeating.
-            setRepeatMode(Player.REPEAT_MODE_OFF)
+            stopRepeatingForNewQueue()
             musicService?.playSongRadio(
                 song,
                 startPositionMs = startPositionMs,
@@ -945,6 +947,16 @@ class PlayerConnection(
             )
         } else {
             musicService?.player?.play(song, url, startPlaying = localSongChangeStartsPlayback())
+        }
+    }
+
+    /**
+     * ORION MUSIC: repeat is kept with the queue and across restarts, and a repeating queue gets no similar songs. What
+     * the user starts anew therefore starts without it, so that it goes on instead of coming back to its first song.
+     */
+    private fun stopRepeatingForNewQueue() {
+        if (_repeatMode.value != Player.REPEAT_MODE_OFF && !AndroidListenTogetherManager.isGuestPlaybackLocked) {
+            setRepeatMode(Player.REPEAT_MODE_OFF)
         }
     }
 
@@ -1223,6 +1235,7 @@ class PlayerConnection(
             )
             return
         }
+        stopRepeatingForNewQueue()
         musicService?.playQueue(
             songs,
             startIndex,
