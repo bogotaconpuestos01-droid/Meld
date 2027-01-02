@@ -2,6 +2,7 @@ package com.metrolist.android.playback
 
 import android.content.Context
 import androidx.media3.common.Player
+import com.meld.playback.withoutOtherVersionsOf
 import com.meld.spotify.playback.spotifySourcePending
 import com.metrolist.android.R
 import com.metrolist.android.deviceconnect.AndroidDeviceConnect
@@ -811,15 +812,17 @@ internal class AndroidQueueCoordinator(
             classic = requestClassic,
             filter = { songs ->
                 val currentIndex = player.currentMediaItemIndex.value
-                val retainedIds =
+                val retained =
                     player.songQueue.value
                         .filterIndexed { index, song ->
                             !replaceGeneratedSongs || index == currentIndex || !song.queueSourceTitle.isRecommendationGeneratedQueueSource()
-                        }.mapTo(mutableSetOf(), SongItem::id)
-                songs.filter { song ->
-                    song.id !in retainedIds && !isSongBlocked(song) &&
-                        (!player.queueSnapshots.value.recommendationsSongsOnly || (!song.isVideoSong && !song.isPodcast))
-                }
+                        }
+                val retainedIds = retained.mapTo(mutableSetOf(), SongItem::id)
+                songs
+                    .filter { song ->
+                        song.id !in retainedIds && !isSongBlocked(song) &&
+                            (!player.queueSnapshots.value.recommendationsSongsOnly || (!song.isVideoSong && !song.isPodcast))
+                    }.withoutOtherVersionsOf(retained)
             },
             isCurrent = isCurrent,
             loadMore = { token ->

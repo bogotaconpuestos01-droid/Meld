@@ -8,6 +8,8 @@ When enabled, automatic advance requires active playback intent, network availab
 
 Offline, Android skips queued songs that are not saved. When no queued song can play, it inserts one random saved song and plays it, then tries the queue again. The same happens when the network looks connected but a song gets no data for 7 seconds. A song that does not load twice is left behind, "next" within two minutes of the first failure goes past it, and the last 30 saved songs used this way are not repeated while there are others. "Next" at the end of the queue loads more songs, or plays a saved one when none arrive in 8 seconds. A finite queue with automatic loading off still stops at its end.
 
+On Android, whatever the user starts anew begins with repeat off, because a repeating queue gets no similar songs. Songs added by the radio leave out other uploads of a song already in the queue (`com.meld.playback.withoutOtherVersionsOf`): the video and the audio of a song have different ids.
+
 Room guests and Device Connect followers do not change the host queue after a local failure. Failed preloads and renewals preserve the current song. Android publishes a terminal media-session error only when playback stops so an allowed advance retains its notification.
 
 Android and desktop begin bounded SABR recovery when the producer fails, while buffered audio can still play. Replacements warm up muted and follow the current position before handoff. SABR can continue with pending attestation while media arrives within InnerTubeX's protection retry limits. A terminal attestation failure excludes that profile through the same recovery policy.
