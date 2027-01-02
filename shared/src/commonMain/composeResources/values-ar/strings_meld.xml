@@ -191,7 +191,7 @@
     <string name="meld_liked_order_report">نسخ تقرير عن ترتيب الأغاني المفضلة</string>
     <string name="meld_liked_order_report_description">للإبلاغ عن خطأ في ترتيب أغانيك المفضلة. يحتوي على المواضع والتواريخ فقط: لا أغنية ولا فنان ولا حساب.</string>
     <string name="meld_voice_assistant">الذكاء الاصطناعي للطلبات الصوتية</string>
-    <string name="meld_voice_assistant_description">يرسل ما تطلبه عبر الميكروفون إلى ذكاء اصطناعي يختار الأغاني. يستخدم المزوّد المُعد لترجمة الكلمات أو مزوّدًا مجانيًا دون مفتاح.</string>
+    <string name="meld_voice_assistant_description">يرسل ما تطلبه عبر الميكروفون، أو في البحث عند إنشاء مزيج، إلى ذكاء اصطناعي يختار الأغاني. يستخدم المزوّد المُعد لترجمة الكلمات أو مزوّدًا مجانيًا دون مفتاح.</string>
     <string name="meld_voice_assistant_choosing">جارٍ اختيار الأغاني…</string>
     <string name="meld_voice_assistant_failed">لم يستجب الذكاء الاصطناعي. جارٍ البحث العادي.</string>
     <string name="meld_car_mode">وضع السيارة</string>
@@ -220,4 +220,7 @@
         <item quantity="many">كل %1$d أغنية</item>
         <item quantity="other">كل %1$d أغنية</item>
     </plurals>
+    <string name="meld_ai_mix_create">إنشاء مزيج بالذكاء الاصطناعي</string>
+    <string name="meld_ai_mix_failed">لم يستجب الذكاء الاصطناعي. انقر للمحاولة مجددًا.</string>
+    <string name="meld_ai_mix_save">حفظ كقائمة تشغيل</string>
 </resources>

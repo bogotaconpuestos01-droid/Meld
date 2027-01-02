@@ -162,6 +162,7 @@ fun SearchScreen(
     focusRequester: FocusRequester = remember { FocusRequester() },
     showSearchBar: Boolean = true,
     searchBarEndPadding: Dp = 0.dp,
+    belowSearchBar: @Composable () -> Unit = {},
     onAlbumPlay: ((AlbumItem) -> Unit)? = null,
 ) {
     val query = uiState.query
@@ -210,6 +211,7 @@ fun SearchScreen(
                     }
                 }
 
+                belowSearchBar()
                 SearchContent(
                     uiState = uiState,
                     text = text.contentText,

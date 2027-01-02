@@ -173,7 +173,7 @@
     <string name="meld_liked_order_report">Copia un rapporto sull'ordine dei brani che ti piacciono</string>
     <string name="meld_liked_order_report_description">Per segnalare un errore nell'ordine dei brani che ti piacciono. Contiene solo posizioni e date: nessun brano, artista o account.</string>
     <string name="meld_voice_assistant">IA per le richieste vocali</string>
-    <string name="meld_voice_assistant_description">Invia ciò che chiedi al microfono a una IA che sceglie i brani. Usa il provider impostato per la traduzione dei testi o uno gratuito senza chiave.</string>
+    <string name="meld_voice_assistant_description">Invia ciò che chiedi al microfono, o nella ricerca quando crei un mix, a una IA che sceglie i brani. Usa il provider impostato per la traduzione dei testi o uno gratuito senza chiave.</string>
     <string name="meld_voice_assistant_choosing">Scelta dei brani…</string>
     <string name="meld_voice_assistant_failed">L'IA non ha risposto. Avvio la ricerca normale.</string>
     <string name="meld_car_mode">Modalità auto</string>
@@ -199,4 +199,7 @@
         <item quantity="many">Ogni %1$d brani</item>
         <item quantity="other">Ogni %1$d brani</item>
     </plurals>
+    <string name="meld_ai_mix_create">Crea un mix con l’IA</string>
+    <string name="meld_ai_mix_failed">L’IA non ha risposto. Tocca per riprovare.</string>
+    <string name="meld_ai_mix_save">Salva come playlist</string>
 </resources>

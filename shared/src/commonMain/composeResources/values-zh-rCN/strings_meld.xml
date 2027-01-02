@@ -161,7 +161,7 @@
     <string name="meld_liked_order_report">复制已点赞歌曲顺序的报告</string>
     <string name="meld_liked_order_report_description">用于反馈已点赞歌曲顺序的问题。报告只包含位置和日期：不含歌曲、艺人或账号。</string>
     <string name="meld_voice_assistant">语音请求使用 AI</string>
-    <string name="meld_voice_assistant_description">将您对麦克风说的内容发送给 AI 来挑选歌曲。使用为歌词翻译设置的提供商，或无需密钥的免费提供商。</string>
+    <string name="meld_voice_assistant_description">将您对麦克风说的内容或创建混音时在搜索中输入的内容发送给 AI 来挑选歌曲。使用为歌词翻译设置的提供商，或无需密钥的免费提供商。</string>
     <string name="meld_voice_assistant_choosing">正在挑选歌曲…</string>
     <string name="meld_voice_assistant_failed">AI 没有响应，改用普通搜索。</string>
     <string name="meld_car_mode">车载模式</string>
@@ -185,4 +185,7 @@
     <plurals name="meld_station_voice_every">
         <item quantity="other">每 %1$d 首歌曲</item>
     </plurals>
+    <string name="meld_ai_mix_create">用 AI 创建混音</string>
+    <string name="meld_ai_mix_failed">AI 没有响应。点按重试。</string>
+    <string name="meld_ai_mix_save">保存为播放列表</string>
 </resources>

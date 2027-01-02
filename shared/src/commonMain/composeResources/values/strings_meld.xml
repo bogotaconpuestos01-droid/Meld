@@ -196,7 +196,7 @@
     <!-- Translators: Description of the setting that copies a report of the liked songs order. -->
     <string name="meld_liked_order_report_description">For a bug report on the order of your liked songs. It holds positions and dates only: no song, artist or account.</string>
     <string name="meld_voice_assistant">AI for spoken requests</string>
-    <string name="meld_voice_assistant_description">Sends what you ask the microphone for to an AI that picks the songs. Uses the provider set up for lyrics translation, or a free one without a key.</string>
+    <string name="meld_voice_assistant_description">Sends what you ask the microphone for, or the search when you create a mix, to an AI that picks the songs. Uses the provider set up for lyrics translation, or a free one without a key.</string>
     <string name="meld_voice_assistant_choosing">Choosing songs…</string>
     <string name="meld_voice_assistant_failed">The AI did not answer. Searching instead.</string>
     <string name="meld_car_mode">Car mode</string>
@@ -221,4 +221,7 @@
         <item quantity="one">Every %1$d song</item>
         <item quantity="other">Every %1$d songs</item>
     </plurals>
+    <string name="meld_ai_mix_create">Create a mix with AI</string>
+    <string name="meld_ai_mix_failed">The AI did not answer. Tap to try again.</string>
+    <string name="meld_ai_mix_save">Save as playlist</string>
 </resources>

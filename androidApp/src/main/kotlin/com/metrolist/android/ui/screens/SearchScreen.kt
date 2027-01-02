@@ -67,6 +67,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.meld.voice.AiMixRow
 import com.metrolist.android.LocalMiniPlayerBottomInset
 import com.metrolist.android.LocalPlayerExpanded
 import com.metrolist.android.LocalPlaylistAdder
@@ -556,6 +557,7 @@ fun SearchScreen(
                             },
                         focusRequester = focusRequester,
                         searchBarEndPadding = searchBarEndPadding,
+                        belowSearchBar = { AiMixRow(query, onCreate = dismissKeyboardAndFocus) },
                         modifier = Modifier.fillMaxSize(),
                     )
                 }

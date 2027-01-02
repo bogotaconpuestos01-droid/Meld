@@ -173,7 +173,7 @@
     <string name="meld_liked_order_report">Copier un rapport sur l'ordre des titres likés</string>
     <string name="meld_liked_order_report_description">Pour signaler un problème dans l'ordre de vos titres likés. Il ne contient que des positions et des dates : aucun titre, artiste ou compte.</string>
     <string name="meld_voice_assistant">IA pour les demandes vocales</string>
-    <string name="meld_voice_assistant_description">Envoie ce que vous demandez au micro à une IA qui choisit les titres. Utilise le fournisseur configuré pour traduire les paroles ou un service gratuit sans clé.</string>
+    <string name="meld_voice_assistant_description">Envoie ce que vous demandez au micro, ou dans la recherche pour créer un mix, à une IA qui choisit les titres. Utilise le fournisseur configuré pour traduire les paroles ou un service gratuit sans clé.</string>
     <string name="meld_voice_assistant_choosing">Choix des titres…</string>
     <string name="meld_voice_assistant_failed">L'IA n'a pas répondu. Recherche normale en cours.</string>
     <string name="meld_car_mode">Mode voiture</string>
@@ -199,4 +199,7 @@
         <item quantity="many">Tous les %1$d titres</item>
         <item quantity="other">Tous les %1$d titres</item>
     </plurals>
+    <string name="meld_ai_mix_create">Créer un mix avec l’IA</string>
+    <string name="meld_ai_mix_failed">L’IA n’a pas répondu. Touchez pour réessayer.</string>
+    <string name="meld_ai_mix_save">Enregistrer comme playlist</string>
 </resources>

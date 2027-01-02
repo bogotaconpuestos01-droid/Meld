@@ -7,8 +7,10 @@ import com.metrolist.shared.api.lyrics.LyricsTranslationClient
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.meld_voice_assistant_choosing
 import com.metrolist.shared.generated.resources.meld_voice_assistant_failed
+import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.coroutines.CoroutineScope
@@ -17,6 +19,9 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
@@ -35,6 +40,25 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import org.koin.mp.KoinPlatform
 import kotlin.coroutines.cancellation.CancellationException
+
+/** A mix asked for in writing with [request]. */
+internal sealed interface AiMix {
+    val request: String
+
+    data class Choosing(
+        override val request: String,
+    ) : AiMix
+
+    data class Failed(
+        override val request: String,
+    ) : AiMix
+
+    data class Ready(
+        override val request: String,
+        val title: String?,
+        val songs: List<SongItem>,
+    ) : AiMix
+}
 
 /**
  * Plays spoken requests. One that names its music goes to the ordinary search; one that describes it, or that the
@@ -74,24 +98,73 @@ internal class VoiceAssistant(
             scope.launch {
                 val selection = player.explicitPlaybackGeneration
                 show(Res.string.meld_voice_assistant_choosing)
-                val chosen =
-                    try {
-                        ask(command.description)
-                    } catch (error: CancellationException) {
-                        throw error
-                    } catch (_: Exception) {
-                        null
-                    }
-                val songs = chosen?.let { find(it.songs) }.orEmpty()
+                val found = songsFor(command.description)
                 // The user started something else while waiting.
                 if (selection != player.explicitPlaybackGeneration) return@launch
-                if (songs.isNotEmpty()) {
-                    withContext(Dispatchers.Main) { player.playQueue(songs, queueTitle = chosen?.title) }
+                if (found != null) {
+                    withContext(Dispatchers.Main) { player.playQueue(found.songs, queueTitle = found.title) }
                 } else {
                     show(Res.string.meld_voice_assistant_failed)
                     withContext(Dispatchers.Main) { player.playFromSearch(command.request, onNothingFound) }
                 }
             }
+    }
+
+    private val mixState = MutableStateFlow<AiMix?>(null)
+
+    /** The last mix asked for in writing. */
+    val mix: StateFlow<AiMix?> = mixState.asStateFlow()
+
+    /** Plays songs for what was written in [request]; [mix] tells how it goes. */
+    fun createMix(request: String) {
+        job?.cancel()
+        val choosing = AiMix.Choosing(request)
+        mixState.value = choosing
+        job =
+            scope.launch {
+                try {
+                    val selection = player.explicitPlaybackGeneration
+                    val found = if (PlaybackNetworkStateStore.current.connected) songsFor(request) else null
+                    mixState.compareAndSet(choosing, found?.let { AiMix.Ready(request, it.title, it.songs) } ?: AiMix.Failed(request))
+                    if (found != null && selection == player.explicitPlaybackGeneration) {
+                        withContext(Dispatchers.Main) { player.playQueue(found.songs, queueTitle = found.title) }
+                    }
+                } finally {
+                    mixState.compareAndSet(choosing, null)
+                }
+            }
+    }
+
+    private suspend fun songsFor(description: String): Found? =
+        try {
+            chart(description) ?: ask(description)?.let { Found(it.title, find(it.songs)) }?.takeIf { it.songs.isNotEmpty() }
+        } catch (error: CancellationException) {
+            throw error
+        } catch (_: Exception) {
+            null
+        }
+
+    /** What is most played in the country of the user comes from the chart of YouTube Music. */
+    private suspend fun chart(description: String): Found? {
+        val request = ChartRequest.from(description) ?: return null
+        return try {
+            withTimeoutOrNull(SEARCH_TIMEOUT_MS) {
+                val repository = GlobalYouTubeRepository.instance
+                val playlist =
+                    repository
+                        .getBrowsePageData(CHARTS_PAGE, loadAllPages = false)
+                        .sections
+                        .flatMap { it.items }
+                        .filterIsInstance<PlaylistItem>()
+                        .firstOrNull(request::matches) ?: return@withTimeoutOrNull null
+                val songs = repository.getPlaylistPlaybackPage(playlist.id).songs.filterNot { it.isUnavailable }
+                Found(playlist.title, songs.distinctBy { it.id }.take(request.count)).takeIf { it.songs.isNotEmpty() }
+            }
+        } catch (error: CancellationException) {
+            throw error
+        } catch (_: Exception) {
+            null
+        }
     }
 
     private suspend fun ask(sentence: String): Choice? {
@@ -156,7 +229,13 @@ internal class VoiceAssistant(
         val songs: List<Pair<String, String>>,
     )
 
+    private class Found(
+        val title: String?,
+        val songs: List<SongItem>,
+    )
+
     private companion object {
+        const val CHARTS_PAGE = "FEmusic_charts"
         const val MAX_TOKENS = 3_000
         const val MAX_SONGS = 50
         const val PARALLEL_SEARCHES = 6
@@ -167,8 +246,8 @@ internal class VoiceAssistant(
 
         val INSTRUCTIONS =
             """
-            You choose music for a listener in Colombia who speaks a request to a music app. The text comes from speech
-            recognition and may misspell names. Answer with JSON only: "name", a short title for the queue in the language
+            You choose music for a listener in Colombia who speaks or writes a request to a music app. The text may misspell
+            names. Answer with JSON only: "name", a short title for the queue in the language
             of the request, and "songs", each with "title" and "artist".
             Choose only real, released songs that you are sure exist, with their exact official titles and main artist.
             When the request is for one particular song, answer with that song alone, also when it is described by its lyrics.

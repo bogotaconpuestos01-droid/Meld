@@ -243,7 +243,7 @@ class PlayerConnection(
         musicService?.prepareSpokenRequest()
     }
 
-    private val voiceAssistant = VoiceAssistant(context, scope, this)
+    internal val voiceAssistant = VoiceAssistant(context, scope, this)
 
     internal fun playSpoken(
         command: SpokenCommand.Play,

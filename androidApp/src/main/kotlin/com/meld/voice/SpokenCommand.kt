@@ -49,14 +49,17 @@ private val SONG = Regex("^((la|una|el|the) )?(cancion|tema|song) ((de|llamada|q
 
 private val OWN_PLAYLIST = Regex("^(mi|my) (lista|playlist) .+")
 private val KNOWN_BY_LYRICS = Regex("^(la |una |the )?(cancion |tema |song )?que (diga|dice|habla) .+")
+private const val GENRES =
+    "popular|rock|salsa|vallenatos?|reggaeton|rancheras?|merengue|bachata|cumbias?|baladas?|despecho|" +
+        "electronica|jazz|corridos|pop|musica clasica|regional mexicano"
+private val GENRE_OR_EXCLUSION = Regex("(^| )($GENRES|regueton|sin [^ ]+)( |$)")
 private val DESCRIPTION =
     Regex(
         "(^| )(hazme|haz|arma(me)?|crea(me)?|recomienda(me)?|sorprendeme|parecid[oa]s?|similar(es)?|estilo|mezcla|variad[oa]s?|" +
             "pero|ambiente|animad[oa]s?|tranquil[oa]s?|suaves?|relajantes?|relajad[oa]s?|movid[oa]s?|alegres?|tristes?|" +
             "romantic[oa]s?|que diga|que dice|que habla|(algo|musica|canciones|temas|lista|playlist) (para|que|como)|" +
             "(anos|los) (sesenta|setenta|ochenta|noventa|dos mil|\\d{2,4})|make me|recommend|something|songs (for|about|like))( |$)|" +
-            "[^ ] sin [^ ]|^(musica |algo de )?(popular|rock|salsa|vallenatos?|reggaeton|rancheras?|merengue|bachata|cumbias?|baladas?|despecho|" +
-            "electronica|jazz|corridos|pop|musica clasica|regional mexicano)( |$)",
+            "[^ ] sin [^ ]|^(musica |algo de )?($GENRES)( |$)",
     )
 
 private val UNFINISHED =
@@ -64,6 +67,9 @@ private val UNFINISHED =
         "((quiero|quisiera|oir|escuchar|(re)?produce(me)?|pon(me|er|ga)?|toca(me)?|coloca(me)?|" +
             "la|el|los|las|un|una|mi|a|de|del|con|para|y|por|que|cancion|musica|lista|album|algo) ?)+|.* (de|del|con|para|y|la|el)",
     )
+
+/** Whether [text], without accents, names a kind of music or something to leave out. */
+internal fun namesGenreOrExclusion(text: String): Boolean = GENRE_OR_EXCLUSION.containsMatchIn(text)
 
 /** Whether [text] breaks off where a name is still to come. */
 internal fun isUnfinished(text: String): Boolean = UNFINISHED.matches(text.normalizeForSearch().trim())
