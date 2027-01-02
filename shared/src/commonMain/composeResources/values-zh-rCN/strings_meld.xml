@@ -188,4 +188,11 @@
     <string name="meld_ai_mix_create">用 AI 创建混音</string>
     <string name="meld_ai_mix_failed">AI 没有响应。点按重试。</string>
     <string name="meld_ai_mix_save">保存为播放列表</string>
+    <string name="meld_dj">DJ Orion</string>
+    <string name="meld_dj_ask">想听什么？</string>
+    <string name="meld_dj_party">派对</string>
+    <string name="meld_dj_popular">哥伦比亚流行民谣</string>
+    <string name="meld_dj_breakup">失恋歌曲</string>
+    <string name="meld_dj_road">公路旅行</string>
+    <string name="meld_dj_hits">哥伦比亚热门歌曲</string>
 </resources>

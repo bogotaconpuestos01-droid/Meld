@@ -161,7 +161,9 @@ import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.meld.android.spotify.spotifyEntries
 import com.meld.branding.OrionBrandTitle
+import com.meld.spotify.ui.LocalHomeFirstTile
 import com.meld.spotify.ui.SpotifyPlaylistPickerHost
+import com.meld.voice.djOrionTile
 import com.metrolist.android.App
 import com.metrolist.android.BuildConfig
 import com.metrolist.android.LocalListenTogetherManager
@@ -986,6 +988,7 @@ fun MetrolistApp(
             LocalContextMenuAnchor provides menuAnchor,
             LocalMouseScrollFactors provides rememberMouseScrollFactors(),
             LocalPlaylistAdder provides addToPlaylist,
+            LocalHomeFirstTile provides djOrionTile(),
         ) {
             val appAccountButton: @Composable (Modifier) -> Unit = { buttonModifier ->
                 val accountName = authManager.accountName

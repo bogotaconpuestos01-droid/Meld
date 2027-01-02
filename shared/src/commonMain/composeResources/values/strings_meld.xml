@@ -224,4 +224,11 @@
     <string name="meld_ai_mix_create">Create a mix with AI</string>
     <string name="meld_ai_mix_failed">The AI did not answer. Tap to try again.</string>
     <string name="meld_ai_mix_save">Save as playlist</string>
+    <string name="meld_dj">DJ Orion</string>
+    <string name="meld_dj_ask">What do you want to hear?</string>
+    <string name="meld_dj_party">Party</string>
+    <string name="meld_dj_popular">Colombian popular music</string>
+    <string name="meld_dj_breakup">Heartbreak songs</string>
+    <string name="meld_dj_road">For the road</string>
+    <string name="meld_dj_hits">Top hits in Colombia</string>
 </resources>

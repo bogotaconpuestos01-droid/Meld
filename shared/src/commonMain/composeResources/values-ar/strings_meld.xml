@@ -223,4 +223,11 @@
     <string name="meld_ai_mix_create">إنشاء مزيج بالذكاء الاصطناعي</string>
     <string name="meld_ai_mix_failed">لم يستجب الذكاء الاصطناعي. انقر للمحاولة مجددًا.</string>
     <string name="meld_ai_mix_save">حفظ كقائمة تشغيل</string>
+    <string name="meld_dj">DJ Orion</string>
+    <string name="meld_dj_ask">ماذا تريد أن تسمع؟</string>
+    <string name="meld_dj_party">حفلة</string>
+    <string name="meld_dj_popular">موسيقى شعبية كولومبية</string>
+    <string name="meld_dj_breakup">أغاني الفراق</string>
+    <string name="meld_dj_road">للطريق</string>
+    <string name="meld_dj_hits">أشهر الأغاني في كولومبيا</string>
 </resources>

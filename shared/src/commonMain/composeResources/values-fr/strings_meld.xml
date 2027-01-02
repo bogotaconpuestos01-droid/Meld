@@ -202,4 +202,11 @@
     <string name="meld_ai_mix_create">Créer un mix avec l’IA</string>
     <string name="meld_ai_mix_failed">L’IA n’a pas répondu. Touchez pour réessayer.</string>
     <string name="meld_ai_mix_save">Enregistrer comme playlist</string>
+    <string name="meld_dj">DJ Orion</string>
+    <string name="meld_dj_ask">Que voulez-vous écouter ?</string>
+    <string name="meld_dj_party">Fête</string>
+    <string name="meld_dj_popular">Musique populaire colombienne</string>
+    <string name="meld_dj_breakup">Chansons de rupture</string>
+    <string name="meld_dj_road">Pour la route</string>
+    <string name="meld_dj_hits">Top hits en Colombie</string>
 </resources>

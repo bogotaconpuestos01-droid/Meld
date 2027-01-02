@@ -195,4 +195,11 @@
     <string name="meld_ai_mix_create">AI से मिक्स बनाएँ</string>
     <string name="meld_ai_mix_failed">AI ने जवाब नहीं दिया। फिर कोशिश करने के लिए टैप करें।</string>
     <string name="meld_ai_mix_save">प्लेलिस्ट के रूप में सेव करें</string>
+    <string name="meld_dj">DJ Orion</string>
+    <string name="meld_dj_ask">आप क्या सुनना चाहते हैं?</string>
+    <string name="meld_dj_party">पार्टी</string>
+    <string name="meld_dj_popular">कोलंबिया का लोकप्रिय संगीत</string>
+    <string name="meld_dj_breakup">दिल टूटने के गाने</string>
+    <string name="meld_dj_road">सफ़र के लिए</string>
+    <string name="meld_dj_hits">कोलंबिया के हिट गाने</string>
 </resources>

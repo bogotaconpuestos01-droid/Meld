@@ -39,6 +39,7 @@ import org.jetbrains.compose.resources.stringResource
 internal fun AiMixRow(
     query: String,
     onCreate: () -> Unit,
+    onSave: () -> Unit = {},
 ) {
     val request = query.trim()
     val assistant = LocalPlayerConnection.current?.voiceAssistant ?: return
@@ -92,7 +93,12 @@ internal fun AiMixRow(
                 }
             }
             if (mix is AiMix.Ready) {
-                TextButton(onClick = { addToPlaylist(mix.songs) }) {
+                TextButton(
+                    onClick = {
+                        onSave()
+                        addToPlaylist(mix.songs)
+                    },
+                ) {
                     Text(stringResource(Res.string.meld_ai_mix_save), color = MaterialTheme.colorScheme.onPrimaryContainer)
                 }
             }

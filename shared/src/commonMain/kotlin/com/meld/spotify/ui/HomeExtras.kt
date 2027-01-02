@@ -35,6 +35,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
@@ -279,6 +280,41 @@ private fun SpotifyShelf(
     }
 }
 
+/** A tile of the app that goes before the shortcuts of the first block; it is given its place in the grid. */
+val LocalHomeFirstTile = staticCompositionLocalOf<(@Composable (Modifier) -> Unit)?> { null }
+
+/** A small tile of the first block: picture and name. */
+@Composable
+fun ShortcutTile(
+    name: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    picture: @Composable () -> Unit,
+) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(8.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        modifier = modifier.height(56.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(56.dp), contentAlignment = Alignment.Center) { picture() }
+            Text(
+                text = name,
+                style = MaterialTheme.typography.labelLarge,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(horizontal = 10.dp),
+            )
+        }
+    }
+}
+
+private class HomeTile(
+    val entry: SpotifyLibraryEntry? = null,
+    val own: (@Composable (Modifier) -> Unit)? = null,
+)
+
 /** How many rows of shortcuts are shown: Spotify's own home shows as many. */
 private const val SHORTCUT_ROWS = 4
 
@@ -291,6 +327,7 @@ private fun SpotifyShortcuts(
 ) {
     val margin = if (isWide) 24.dp else 16.dp
     val columns = if (isWide) 4 else 2
+    val firstTile = LocalHomeFirstTile.current
     Column(Modifier.fillMaxWidth()) {
         SectionTitle(
             title = shelf.shownTitle(),
@@ -299,30 +336,19 @@ private fun SpotifyShortcuts(
         )
         Spacer(Modifier.height(10.dp))
         Column(Modifier.fillMaxWidth().padding(horizontal = margin), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            shelf.entries.take(columns * SHORTCUT_ROWS).chunked(columns).forEach { row ->
+            // The app's own tile, where there is one, takes the first place.
+            val tiles = listOfNotNull(firstTile?.let { HomeTile(own = it) }) + shelf.entries.map { HomeTile(entry = it) }
+            tiles.take(columns * SHORTCUT_ROWS).chunked(columns).forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    row.forEach { entry ->
-                        Surface(
-                            onClick = { onOpen(entry.screen()) },
-                            shape = RoundedCornerShape(8.dp),
-                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                            modifier = Modifier.weight(1f).height(56.dp),
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Box(Modifier.size(56.dp), contentAlignment = Alignment.Center) {
-                                    if (entry.imageUrl != null) {
-                                        AsyncImage(url = entry.imageUrl, modifier = Modifier.size(56.dp))
-                                    } else {
-                                        Icon(entry.kind.icon, contentDescription = null)
-                                    }
+                    row.forEach { tile ->
+                        tile.own?.invoke(Modifier.weight(1f))
+                        tile.entry?.let { entry ->
+                            ShortcutTile(name = entry.name, onClick = { onOpen(entry.screen()) }, modifier = Modifier.weight(1f)) {
+                                if (entry.imageUrl != null) {
+                                    AsyncImage(url = entry.imageUrl, modifier = Modifier.size(56.dp))
+                                } else {
+                                    Icon(entry.kind.icon, contentDescription = null)
                                 }
-                                Text(
-                                    text = entry.name,
-                                    style = MaterialTheme.typography.labelLarge,
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier.padding(horizontal = 10.dp),
-                                )
                             }
                         }
                     }
