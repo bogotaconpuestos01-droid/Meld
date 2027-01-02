@@ -927,6 +927,8 @@ class PlayerConnection(
         startVideo: Boolean = false,
     ) {
         if (url.isBlank() && song.startsRadio) {
+            // ORION MUSIC: a song started on its own goes on with similar songs instead of repeating.
+            setRepeatMode(Player.REPEAT_MODE_OFF)
             musicService?.playSongRadio(
                 song,
                 startPositionMs = startPositionMs,
