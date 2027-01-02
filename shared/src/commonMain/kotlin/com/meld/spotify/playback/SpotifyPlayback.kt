@@ -30,6 +30,9 @@ interface SpotifyPlayback {
         more: (suspend () -> List<SpotifyTrack>?)? = null,
     )
 
+    /** Starts playback of [track] on its own; what follows is the player's choice of similar songs. */
+    fun playWithSimilar(track: SpotifyTrack) = play(listOf(track))
+
     fun playNext(tracks: List<SpotifyTrack>)
 
     fun addToQueue(tracks: List<SpotifyTrack>)

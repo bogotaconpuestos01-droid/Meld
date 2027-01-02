@@ -661,14 +661,14 @@ class SpotifyInSearchTest {
         }
 
     @Test
-    fun aTrackPlaysFollowedByTheRestOfTheListedTracks() =
+    fun aTrackPlaysWithoutTheOtherResults() =
         test {
             search.search("daft")
             val listed = listOf(song("a"), song("gone", playable = false), song("b"), song("c"))
-            search.play(listed, 2)
-            search.play(listed, 1)
+            search.play(listed[2])
+            search.play(listed[1])
             search.playNext(listed[0])
             search.addToQueue(listed[3])
-            assertEquals(listOf("play:a,b,c@1:daft", "next:a", "queue:c"), player.calls)
+            assertEquals(listOf("play:b@0:null", "next:a", "queue:c"), player.calls)
         }
 }

@@ -108,15 +108,9 @@ class SpotifyInSearch(
         kind?.let(::loadMore)
     }
 
-    /** Plays the track at [index], followed by the rest of [tracks]: the track results as the screen lists them. */
-    fun play(
-        tracks: List<SpotifyTrack>,
-        index: Int,
-    ) {
-        if (tracks.getOrNull(index)?.playable == false) return
-        val playable = tracks.filter { it.playable != false }
-        if (playable.isEmpty()) return
-        playback?.play(playable, tracks.take(index).count { it.playable != false }, mutableState.value.query)
+    /** Plays [track], then similar songs: the other results of a search are mostly the same song again. */
+    fun play(track: SpotifyTrack) {
+        if (track.playable != false) playback?.playWithSimilar(track)
     }
 
     fun playNext(track: SpotifyTrack) {

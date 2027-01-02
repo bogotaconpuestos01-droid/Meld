@@ -38,6 +38,9 @@ interface SpotifyQueueTarget {
         shuffle: Boolean,
     )
 
+    /** Replaces the queue with [song] and goes on with songs similar to it. */
+    fun startWithSimilar(song: SongItem) = start(listOf(song), null, false)
+
     /** Appends [songs] after the queued tracks and before the player's own recommendations. */
     fun addToQueue(songs: List<SongItem>)
 
@@ -143,6 +146,22 @@ class SpotifyQueuePlayback(
                     val before = ArrayDeque(tracks.subList(0, start))
                     val after = ArrayDeque(tracks.subList(start, tracks.size))
                     feed(tag, before, after, more, then, source, Start(title, shuffle, queueAtRequest))
+                }
+            }
+    }
+
+    override fun playWithSimilar(track: SpotifyTrack) {
+        request?.cancel()
+        _summary.value = SpotifyPlaybackSummary()
+        val queueAtRequest = target.queueState.value
+        request =
+            scope.launch {
+                guarded {
+                    val songs = resolveCounted(listOf(track)) ?: return@guarded
+                    // Another queue was started while the track was looked up.
+                    if (target.queueState.value.replacedSince(queueAtRequest)) return@guarded
+                    val song = songs.firstOrNull()
+                    if (song == null) SpotifyNotices.show(SpotifyNotice.NO_MATCH) else target.startWithSimilar(song)
                 }
             }
     }

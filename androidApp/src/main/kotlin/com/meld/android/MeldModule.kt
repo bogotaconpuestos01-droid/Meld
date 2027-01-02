@@ -31,6 +31,7 @@ val meldModule: Module =
                 enqueueNext = { connection.addToQueue(it, playNext = true) },
                 reorder = connection::reorderQueueEntries,
                 toggleShuffle = connection::toggleShuffle,
+                playWithSimilar = { connection.playSong(it, "") },
             )
         },
         // The import manager is a process-wide singleton that keeps its own signed-in client.

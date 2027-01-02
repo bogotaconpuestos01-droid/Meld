@@ -228,7 +228,7 @@ private fun SpotifySearchResults(
                                         if (search.canPlay) {
                                             {
                                                 leave()
-                                                search.play(tracks, index)
+                                                search.play(track)
                                             }
                                         } else {
                                             null

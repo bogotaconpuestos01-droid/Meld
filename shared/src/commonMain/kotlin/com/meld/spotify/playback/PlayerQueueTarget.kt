@@ -26,6 +26,7 @@ class PlayerQueueTarget(
     private val enqueueNext: (List<SongItem>) -> Unit,
     private val reorder: (entryKeys: List<Long>) -> Boolean,
     private val toggleShuffle: () -> Unit,
+    private val playWithSimilar: ((SongItem) -> Unit)? = null,
 ) : SpotifyQueueTarget {
     private var shuffleRequest: Job? = null
 
@@ -45,6 +46,12 @@ class PlayerQueueTarget(
                 queueState.first { state -> state.entries.any { it.song.queueSourceTitle == source } }
                 if (!shuffleEnabled.value) toggleShuffle()
             }
+    }
+
+    override fun startWithSimilar(song: SongItem) {
+        val playWithSimilar = playWithSimilar ?: return start(listOf(song), null, false)
+        shuffleRequest?.cancel()
+        playWithSimilar(song)
     }
 
     override fun addToQueue(songs: List<SongItem>) = enqueue(songs)
